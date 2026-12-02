@@ -39,7 +39,7 @@
       "outcome": "Write a build brief, direct Muse through a task, correct a mistake, and verify the finished work.",
       "audience": "Someone who can use a browser and bring one real task. No coding prerequisite.",
       "does": [
-        "Turn a messy request into a brief with three acceptance criteria.",
+        "Learn what Muse is, install or open it, run your first task, and decide where it can save you time.",
         "Direct Muse through a bounded browser task on a practice site.",
         "Inspect the work, correct a bad assumption, and resume from a checkpoint.",
         "Exchange briefs and reproduce another student’s task."

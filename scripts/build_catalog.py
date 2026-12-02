@@ -19,6 +19,7 @@ HEADER = """<header class="top">
       <nav class="nav" aria-label="Main">
         <a href="/build.html">Build</a>
         <a href="/train.html" aria-current="page">Train</a>
+        <a href="https://mastercallers-training-office.orignial-spa-8509.chatgpt.site">Training office</a>
         <a class="nav-cta" href="/contact.html">Talk to us</a>
       </nav>
     </header>"""
@@ -186,6 +187,7 @@ def main():
     </div>
     <script src="/catalog.js"></script>
     <script src="/catalog-ui.js"></script>
+    <script src="/training-office-link.js"></script>
   </body>
 </html>
 """
