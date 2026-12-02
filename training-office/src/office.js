@@ -111,7 +111,9 @@ const tabs = {
   guest: ["Catalog", "Find a class"],
   student: ["My learning", "Catalog", "Materials", "Messages", "Find a class"],
 };
+let catalogObserver;
 function show() {
+  catalogObserver?.disconnect();
   if (timer) {
     clearInterval(timer);
     timer = null;
@@ -150,7 +152,20 @@ function show() {
     "My learning": learning,
     "Find a class": interest,
   };
-  el("view").innerHTML = views[section]();
+  const view = el("view");
+  view.innerHTML = views[section]();
+  const cards = [...view.querySelectorAll(".catalog-grid article")];
+  if (cards.length) {
+    const sizeCards = () => {
+      for (const part of ["intro", "actions"]) {
+        const heights = cards.map(card => card.querySelector(".course-" + part).getBoundingClientRect().height);
+        view.style.setProperty("--course-" + part, Math.ceil(Math.max(...heights)) + "px");
+      }
+    };
+    sizeCards();
+    catalogObserver = new ResizeObserver(sizeCards);
+    cards.forEach(card => Array.from(card.children).forEach(part => catalogObserver.observe(part)));
+  }
 }
 function catalog() {
   const categories = {lab: "Build-with-AI Lab", voice: "Mastervoice operators", foundations: "Foundations", leadership: "Leadership", hours: "Office hours"};
@@ -159,12 +174,12 @@ function catalog() {
     const group = courses.filter(c => c.category === key);
     if (!group.length) return "";
     return '<section><h2>' + title + '</h2><div class="catalog-grid">' + group.map(c =>
-      '<article><small>' + esc(c.level) + ' · ' + esc(c.duration) + '</small><h3>' +
-      esc(c.title) + '</h3><p>' + esc(c.outcome) + '</p><strong>' + money(c.price) +
+      '<article><div class="course-intro"><small>' + esc(c.level) + ' · ' + esc(c.duration) + '</small><h3>' +
+      esc(c.title) + '</h3><p>' + esc(c.outcome) + '</p></div><div class="course-actions"><strong>' + money(c.price) +
       ' / ' + esc(c.unit) + '</strong>' +
       (c.does?.length ? details("View syllabus", '<ol>' + c.does.map(step => '<li>' + esc(step) + '</li>').join("") +
       '</ol><p><strong>You take home</strong> ' + esc(c.takeHome) + '</p>') : '') +
-      '<a class="btn" href="#Find%20a%20class/' + encodeURIComponent(c.id) + '">Ask about this class</a></article>'
+      '<a class="btn" href="#Find%20a%20class/' + encodeURIComponent(c.id) + '">Ask about this class</a></div></article>'
     ).join("") + '</div></section>';
   }).join("");
 }
