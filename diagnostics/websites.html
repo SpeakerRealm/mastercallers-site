@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>MasterCallers · The Websites Diagnostic</title>
+<meta name="description" content="Eight questions about your website today. A detailed report, generated from your answers, and the option to book a consultation."/>
+<meta name="theme-color" content="#0c0d10"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/styles.css"/>
+<link rel="stylesheet" href="/diagnostics/diagnostics.css"/>
+</head>
+<body class="dx">
+<header class="dx-header">
+  <a class="dx-mark" aria-label="MasterCallers" href="/">
+    <svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 29V3l13 18" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M16 21 29 3v26" fill="none" stroke="#e2b15a" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"></path></svg>
+    <span>Master<span class="mark-rest">Callers</span></span>
+  </a>
+  <nav class="dx-nav" aria-label="Main">
+    <a href="/build.html">Build</a>
+    <a href="/train.html">Train</a>
+    <a class="dx-nav-cta" href="/contact.html">Talk to us</a>
+  </nav>
+</header>
+
+<main class="dx-wrap">
+  <div class="dx-stage">
+
+    <!-- Intro -->
+    <section class="dx-screen active" id="screen-intro">
+      <p class="dx-kicker">Diagnostics · 01 · Build</p>
+      <h1>The Websites diagnostic.</h1>
+      <p class="dx-lede">Eight questions about your website today: what exists, what it does, and where it stops.</p>
+      <p class="dx-meta">It takes <strong>about two minutes</strong>. At the end you get a detailed report, generated from your answers — what we see, what we would do first, and what MasterCallers can do for exactly your situation — plus the option to book a consultation.</p>
+      <button class="dx-btn dx-btn-amber" id="btn-start" type="button">Start the diagnostic</button>
+    </section>
+
+    <!-- Question (rendered by websites.js) -->
+    <section class="dx-screen" id="screen-question">
+      <div class="dx-progress-row">
+        <span class="dx-progress-label" id="progress-label">Question 1 of 8</span>
+        <div class="dx-progress"><div class="dx-progress-bar" id="progress-bar"></div></div>
+      </div>
+      <h2 class="dx-q-title" id="q-title"></h2>
+      <p class="dx-q-hint" id="q-hint" hidden></p>
+      <div class="dx-options" id="q-options"></div>
+      <textarea class="dx-q-text" id="q-text" hidden></textarea>
+      <div class="dx-flow-nav">
+        <button class="dx-btn dx-btn-ghost" id="btn-q-back" type="button">Back</button>
+        <button class="dx-btn dx-btn-amber" id="btn-q-next" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- Contact capture -->
+    <section class="dx-screen" id="screen-contact">
+      <div class="dx-progress-row">
+        <span class="dx-progress-label">Your report</span>
+        <div class="dx-progress"><div class="dx-progress-bar" style="width:100%"></div></div>
+      </div>
+      <h2 class="dx-q-title">Where should the report go?</h2>
+      <p class="dx-q-hint">Your report is ready the moment you submit. A copy goes to your email, with two short follow-ups after it.</p>
+      <form class="dx-form" id="contact-form" novalidate>
+        <div class="dx-form-row">
+          <div class="dx-field">
+            <label for="f-first">First name</label>
+            <input type="text" id="f-first" name="firstName" autocomplete="given-name" required/>
+          </div>
+          <div class="dx-field">
+            <label for="f-last">Last name</label>
+            <input type="text" id="f-last" name="lastName" autocomplete="family-name" required/>
+          </div>
+        </div>
+        <div class="dx-field">
+          <label for="f-email">Email</label>
+          <input type="email" id="f-email" name="email" autocomplete="email" required/>
+        </div>
+        <div class="dx-field">
+          <label for="f-org">Organization</label>
+          <input type="text" id="f-org" name="organization" autocomplete="organization" required/>
+        </div>
+        <div class="dx-field">
+          <label for="f-site">Current website (optional)</label>
+          <input type="url" id="f-site" name="website" placeholder="https://"/>
+        </div>
+        <label class="dx-consent">
+          <input type="checkbox" id="f-consent" required/>
+          <span>Send me the report for this diagnostic, and the follow-up emails about it. I can unsubscribe at any time.</span>
+        </label>
+        <p class="dx-form-error" id="form-error"></p>
+        <div class="dx-flow-nav">
+          <button class="dx-btn dx-btn-ghost" id="btn-c-back" type="button">Back</button>
+          <button class="dx-btn dx-btn-amber" id="btn-c-submit" type="submit">See my report</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Report (rendered by websites.js) -->
+    <section class="dx-screen" id="screen-report">
+      <div class="dx-report" id="report"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="dx-footer">
+  <span>MasterCallers — We build the system. We teach the people who run it.</span>
+  <a href="mailto:support@mastercallers.ai">support@mastercallers.ai</a>
+</footer>
+
+<script src="/diagnostics/websites.js"></script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+/* Mason on the MasterCallers homepage — dark hero design.
+   Layered on the brand variables in /styles.css. styles.css is untouched. */
+
+@media (min-width: 960px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    column-gap: 56px;
+    max-width: 1280px;
+    align-items: start;
+  }
+}
+
+.hero-copy .lede {
+  font-size: 19px;
+}
+
+.mason-actions {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.mason-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-amber);
+  color: #17140f;
+  border: 1px solid var(--color-amber);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 14px 22px;
+  transition: filter 150ms ease;
+}
+
+.mason-start:hover {
+  filter: brightness(1.07);
+}
+
+.mason-start svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.mason-type {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 6px 2px;
+}
+
+.mason-alt {
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.mason-alt a {
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.mason-alt a:hover {
+  color: var(--color-amber);
+}
+
+/* ---------- Mason panel ---------- */
+
+.mason-panel {
+  margin-top: 40px;
+  border: 1px solid var(--color-line);
+  background: #141519;
+  padding: 24px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .mason-panel {
+    margin-top: 2px;
+  }
+}
+
+.mason-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+#mason-orb {
+  width: 300px;
+  height: 300px;
+  max-width: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.mason-id {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  border-top: 1px solid var(--color-line);
+  padding-top: 16px;
+}
+
+.mason-id-mic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--color-amber);
+  color: var(--color-amber);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.mason-id-mic svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.mason-panel.is-listening .mason-id-mic {
+  background: var(--color-amber);
+  color: #17140f;
+}
+
+.mason-panel.is-speaking .mason-id-mic {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-amber) 18%, transparent);
+}
+
+.mason-id-name {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-fg);
+  letter-spacing: -0.01em;
+}
+
+.mason-id-line {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--color-muted);
+  margin-top: 1px;
+}
+
+.mason-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.mason-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #8fbf6f;
+  flex: none;
+}
+
+.mason-panel.is-listening .mason-dot {
+  background: var(--color-amber);
+}
+
+/* ---------- Conversation ---------- */
+
+.mason-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mason-log:empty {
+  display: none;
+}
+
+.mason-turn p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.mason-turn .who {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.mason-turn.you .who {
+  color: var(--color-muted);
+}
+
+.mason-turn.you p {
+  color: var(--color-muted);
+}
+
+.mason-turn.mason .who {
+  color: var(--color-amber);
+}
+
+.mason-turn.mason p {
+  color: var(--color-fg);
+}
+
+.mason-cta {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-amber);
+  color: var(--color-amber);
+  font-size: 13.5px;
+  font-weight: 550;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.mason-cta:hover {
+  background: var(--color-amber);
+  color: #17140f;
+}
+
+.mason-choices {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mason-choices:empty {
+  display: none;
+}
+
+.mason-choice {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: 1px solid var(--color-amber);
+  background: var(--color-amber);
+  color: #17140f;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.mason-choice.secondary {
+  background: transparent;
+  color: var(--color-amber);
+}
+
+.mason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mason-chips.is-hidden {
+  display: none;
+}
+
+.mason-chips button {
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.mason-chips button:hover {
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+}
+
+.mason-form {
+  display: flex;
+  gap: 8px;
+}
+
+.mason-form[hidden] {
+  display: none;
+}
+
+.mason-form input {
+  flex: 1;
+  min-width: 0;
+  background: #0c0d10;
+  border: 1px solid var(--color-line);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 15px;
+  padding: 11px 13px;
+}
+
+.mason-form input::placeholder {
+  color: var(--color-muted);
+}
+
+.mason-form input:focus {
+  outline: none;
+  border-color: var(--color-amber);
+}
+
+.mason-send {
+  background: var(--color-amber);
+  color: #17140f;
+  border: 1px solid var(--color-amber);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 11px 18px;
+}
+
+.mason-note {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ---------- What Mason can help you find ---------- */
+
+.mason-find {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 58px 28px 62px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+@media (min-width: 960px) {
+  .mason-find {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: 56px;
+    padding-left: max(28px, calc((100vw - 1280px) / 2 + 28px));
+    padding-right: max(28px, calc((100vw - 1280px) / 2 + 28px));
+  }
+}
+
+.mason-find h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 3.6vw, 50px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  max-width: 11ch;
+}
+
+.mason-sample {
+  background: #fffdf7;
+  border: 1px solid #e2dac8;
+  padding: 26px 28px 24px;
+  max-width: 600px;
+}
+
+.mason-sample-tag {
+  display: inline-block;
+  background: color-mix(in oklab, var(--color-amber) 26%, white);
+  color: #7a5410;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  margin-bottom: 14px;
+}
+
+.mason-sample h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 27px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.mason-sample-body {
+  margin-top: 9px;
+  color: var(--color-ink-soft);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.mason-sample-docs {
+  display: flex;
+  gap: 9px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.mason-sample-docs svg {
+  width: 21px;
+  height: 27px;
+  stroke: #b3862c;
+}
+
+.mason-sample-docs svg.dim {
+  stroke: #cfc7b4;
+}
+
+.mason-sample-stat {
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: var(--color-ink-soft);
+}
+
+.mason-sample-stat strong {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  #mason-orb {
+    width: 248px;
+    height: 248px;
+  }
+  .mason-panel {
+    padding: 20px 16px 16px;
+  }
+  .mason-find {
+    padding: 44px 20px 48px;
+  }
+}
+
+/* Homepage composition */
+main { --inset: max(5vw, calc((100vw - 1560px) / 2)); }
+.top { padding: 15px var(--inset); border-color: #6a5736; }
+.mark { font: 500 clamp(22px,2.5vw,38px)/1 Georgia,serif; letter-spacing: -.05em; }
+.nav .nav-cta { color:#f0c877; border:0; padding-right:0; }
+.hero { margin:auto; max-width:none; padding: clamp(30px,4vw,76px) var(--inset); display:grid; grid-template-columns: 1fr 1.08fr; align-items:center; gap:2vw; background:#101114; }
+.hero-copy h1 { font:500 clamp(46px,6.45vw,106px)/.94 Georgia,serif; letter-spacing:-.057em; max-width:12ch; }
+.hero-copy .lede { font-size:clamp(17px,1.7vw,26px); max-width:32ch; line-height:1.35; }
+.mason-actions { align-items:flex-start; flex-direction:column; gap:6px; margin-top:24px; }
+.mason-start { border-radius:7px; background:linear-gradient(120deg,#ffe297,#dfae55); padding:14px 21px; font-size:clamp(16px,1.4vw,22px); }
+.mason-panel { min-width:0; padding:0; margin:0; background:transparent; border:0; gap:10px; }
+.mason-stage { gap:0; }
+#mason-orb { display:block; border:0; background:transparent; width:100%; height:auto; padding:0; }
+#mason-orb img { width:100%; height:auto; mask-image:linear-gradient(90deg,transparent,#000 9%,#000 96%,transparent); }
+.mason-id { width:auto; align-self:center; padding:5px 0; border:0; }
+.mason-id-name { font-size:clamp(16px,1.55vw,24px); }
+.mason-id-line { color:#eee3cf; font-size:clamp(16px,1.5vw,22px); }
+.mason-panel:not(.in-session) .mason-help, .mason-panel:not(.in-session) .mason-note { display:none; }
+.mason-panel.in-session #mason-orb { max-width:220px; }
+.mason-log { max-height:32vh; overflow:auto; }
+.mason-help summary,.more-links summary { cursor:pointer; }
+.mason-help { font-size:14px; }
+.mason-help .mason-chips { margin-top:8px; }
+.mason-find { padding:clamp(28px,3vw,55px) var(--inset); grid-template-columns:.62fr 1fr; align-items:center; gap:5%; }
+.mason-find h2,.services h2,.home-footer h2 { font:500 clamp(34px,4vw,64px)/1 Georgia,serif; letter-spacing:-.05em; }
+.mason-sample { max-width:none; background:transparent; border-radius:14px; box-shadow:0 8px 24px #6b552312; }
+.mason-sample-tag { letter-spacing:0; text-transform:none; }
+.mason-sample-docs { flex-wrap:nowrap; }
+.mason-sample-docs svg { min-width:0; }
+.services { display:grid; grid-template-columns:1fr 1fr; }
+.services article { padding:clamp(25px,3.6vw,60px); display:flex; flex-direction:column; align-items:flex-start; }
+.services article:last-child { background:#f3ede3; color:#181511; }
+.services p { margin:14px 0; font-size:clamp(17px,1.6vw,24px); }
+.services a { margin-bottom:24px; color:#ebc271; text-decoration:underline; text-underline-offset:4px; }
+.services article:last-child a {color:#714c13;}
+.services img {margin-top:auto;width:100%;height:auto;border-radius:5px;}
+.home-footer { display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px var(--inset);border-top:1px solid #695633; }
+.home-footer a {padding:12px 20px;border:1px solid #d8b36c;border-radius:6px;color:#f3ce86;white-space:nowrap;}
+.more-links {padding:8px var(--inset) 16px;color:#ccc3b3;font-size:14px;}
+.more-links[open] summary {margin-bottom:12px;}
+.mason-panel.is-speaking #mason-orb img { filter:brightness(1.14); }
+@media(max-width:700px){
+ .hero,.services,.mason-find {grid-template-columns:1fr;}
+ .hero {gap:6px;}
+ .hero-copy h1 {font-size:clamp(46px,10vw,68px);}
+ .mason-stage {max-width:390px;width:100%;margin:auto;}
+ #mason-orb {max-width:280px;}
+ .mason-find {gap:20px;}
+ .mason-find h2 {max-width:18ch;}
+ .home-footer {align-items:flex-start;flex-direction:column;}
+ .top {gap:10px;} .nav {gap:12px;} .nav a {font-size:13px;}
+ .mark {gap:5px;} .mark svg {width:22px;}
+}

@@ -77,6 +77,15 @@
   margin: 22px 0 8px;
 }
 
+.alt-path {
+  margin: 4px 0 0;
+}
+
+.alt-path a {
+  color: #3f3a33;
+  border-bottom: 1px solid #8a5a12;
+}
+
 .catalog-page .action-dark {
   background: #17140f;
   color: #f6f1e8;
