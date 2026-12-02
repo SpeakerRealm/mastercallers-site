@@ -214,10 +214,17 @@ meter {
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr));
   gap: 16px;
   align-items: start;
 }
-.catalog-grid article { margin: 0; }
+.catalog-grid article {
+  display: grid;
+  grid-template-rows: var(--course-intro, auto) var(--course-actions, auto);
+  align-items: start;
+  margin: 0;
+}
+.course-intro, .course-actions { display: flow-root; min-width: 0; }
+.course-actions .btn { display: block; text-align: center; }
 .catalog-grid h3 { margin: 8px 0; }
 .catalog-grid details { margin-top: 12px; padding: 8px 12px; }
