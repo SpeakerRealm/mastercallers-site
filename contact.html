@@ -1,1 +1,52 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>MasterCallers · Build and train</title><meta name="theme-color" content="#0c0d10"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/styles.css"></head><body><!--$--><main class="page-build"><header class="top"><a class="mark" aria-label="MasterCallers" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 29V3l13 18" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M16 21 29 3v26" fill="none" stroke="#e2b15a" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"></path></svg><span>Master<span class="mark-rest">Callers</span></span></a><nav class="nav" aria-label="Main"><a href="/build.html">Build</a><a href="/train.html">Train</a><a class="nav-cta is-active" href="/contact.html" data-status="active" aria-current="page">Talk to us</a></nav></header><section class="hero"><p class="kicker">Talk to us</p><h1>Name the hire.</h1><p class="lede">A build, training, or both. This opens an email to support@mastercallers.ai. Nothing is stored on this page.</p></section><form class="brief" action="mailto:support@mastercallers.ai" method="post" enctype="text/plain"><fieldset><legend>What do you need?</legend><label class="choice"><input type="radio" name="intent" value="build"/>A build</label><label class="choice"><input type="radio" name="intent" value="train"/>Training</label><label class="choice is-on"><input type="radio" name="intent" checked="" value="both"/>Both</label></fieldset><label>Name<input required="" value=""/></label><label>Organization<input required="" value=""/></label><label>What should be working when we are done?<textarea required="" rows="5"></textarea></label><button type="submit" class="action action-light">Email support@mastercallers.ai</button></form></main><!--/$--></body></html>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Talk to us · MasterCallers</title>
+    <meta name="theme-color" content="#f3eee6">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/catalog.css">
+  </head>
+  <body class="inquiry-page">
+    <header class="top">
+      <a class="mark" aria-label="MasterCallers" href="/">
+        <svg viewBox="0 0 40 32" aria-hidden="true">
+          <path d="M3 29V3l13 18" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"></path>
+          <path d="M16 21 29 3v26" fill="none" stroke="#e2b15a" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"></path>
+        </svg>
+        <span>Master<span class="mark-rest">Callers</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/build.html">Build</a>
+        <a href="/train.html">Train</a>
+        <a class="nav-cta" href="/contact.html" aria-current="page">Talk to us</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="kicker">Talk to us</p>
+        <h1>Name the hire.</h1>
+        <p class="lede">A build, training, or both. This opens an email to support@mastercallers.ai. Nothing is stored on this page.</p>
+        <div class="course-context" id="course-context" hidden></div>
+      </section>
+      <form class="brief" id="inquiry" action="mailto:support@mastercallers.ai" method="post" enctype="text/plain">
+        <fieldset>
+          <legend>What do you need?</legend>
+          <label class="choice"><input type="radio" name="intent" value="build"> A build</label>
+          <label class="choice"><input type="radio" name="intent" value="train"> Training</label>
+          <label class="choice"><input type="radio" name="intent" value="both" checked> Both</label>
+        </fieldset>
+        <label>Name <input name="name" required autocomplete="name"></label>
+        <label>Organization <input name="organization" required autocomplete="organization"></label>
+        <label>What should be working when we are done?
+          <textarea name="done" required rows="5"></textarea>
+        </label>
+        <button type="submit" class="action action-dark" id="send">Email support@mastercallers.ai</button>
+      </form>
+    </main>
+    <script src="/catalog.js"></script>
+    <script src="/contact-ui.js"></script>
+  </body>
+</html>
