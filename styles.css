@@ -1530,3 +1530,18 @@ main {
   background: #f6f1e8;
   color: #17140f;
 }
+
+.nav .nav-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: #efc776;
+  color: #20190c;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .top:has(.nav-login) { flex-wrap: wrap; }
+  .nav:has(.nav-login) { flex-wrap: wrap; }
+}
