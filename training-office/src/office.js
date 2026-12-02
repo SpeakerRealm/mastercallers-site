@@ -1,0 +1,948 @@
+const el = (id) => document.getElementById(id);
+const esc = (v) =>
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const money = (v) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    v,
+  );
+const when = (s) =>
+  new Date(s).toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }) + " PT";
+let db,
+  section,
+  available = [],
+  timer = null;
+const obj = (list, id) => db[list].find((i) => i.id === id) || {};
+const options = (items, val = "") =>
+  items
+    .map((item) => {
+      const [key, label] = Array.isArray(item) ? item : [item, item];
+      return (
+        '<option value="' +
+        esc(key) +
+        '" ' +
+        (key === val ? "selected" : "") +
+        ">" +
+        esc(label) +
+        "</option>"
+      );
+    })
+    .join("");
+const courseOptions = () => db.courses.map((c) => [c.id, c.title]);
+const sessionOptions = () =>
+  db.sessions.map((s) => [s.id, s.title + " · " + when(s.meetings[0])]);
+function field(
+  name,
+  label,
+  type = "text",
+  value = "",
+  choices = null,
+  required = true,
+) {
+  const attr = ' name="' + esc(name) + '" ' + (required ? "required" : "");
+  let input = choices
+    ? "<select" + attr + ">" + options(choices, value) + "</select>"
+    : type === "textarea"
+      ? "<textarea" + attr + ">" + esc(value) + "</textarea>"
+      : "<input" +
+        attr +
+        ' type="' +
+        type +
+        '" value="' +
+        esc(value) +
+        '" ' +
+        (type === "number" ? 'min="0" step="any"' : "") +
+        ">";
+  return "<label>" + esc(label) + input + "</label>";
+}
+const hidden = (name, v) =>
+  '<input type="hidden" name="' + name + '" value="' + esc(v) + '">';
+const form = (action, body, label) =>
+  '<form data-action="' +
+  action +
+  '"><div class="fields">' +
+  body +
+  "</div><button>" +
+  esc(label) +
+  "</button></form>";
+const details = (label, content, open = false) =>
+  "<details " +
+  (open ? "open" : "") +
+  "><summary>" +
+  esc(label) +
+  "</summary>" +
+  content +
+  "</details>";
+const list = (rows, fn, empty) =>
+  rows.length ? rows.map(fn).join("") : "<p>" + esc(empty) + "</p>";
+const stats = (rows) =>
+  '<div class="stats">' +
+  rows
+    .map(
+      ([n, label]) =>
+        "<div><strong>" + esc(n) + "</strong>" + esc(label) + "</div>",
+    )
+    .join("") +
+  "</div>";
+const pick = (n, label, arr, v) => field(n, label, "", v, arr);
+const tabs = {
+  admin: [
+    "Today",
+    "Courses",
+    "Materials",
+    "Classes",
+    "People",
+    "Leads",
+    "Payments",
+    "Messages",
+    "Analytics",
+    "Staff",
+  ],
+  instructor: ["Today", "Classes", "Materials", "Messages"],
+  student: ["My learning", "Materials", "Messages", "Find a class"],
+};
+function show() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  const role = db.user.role;
+  section =
+    decodeURIComponent(location.hash.slice(1).split("/")[0]) || tabs[role][0];
+  if (!tabs[role].includes(section)) section = tabs[role][0];
+  el("nav").innerHTML = tabs[role]
+    .map(
+      (s) =>
+        '<a class="' +
+        (section === s ? "active" : "") +
+        '" href="#' +
+        encodeURIComponent(s) +
+        '">' +
+        esc(s) +
+        "</a>",
+    )
+    .join("");
+  el("identity").textContent = db.user.email + "  /  " + role;
+  el("title").textContent = section;
+  const views = {
+    Today: today,
+    Courses: courses,
+    Classes: classes,
+    People: people,
+    Materials: materials,
+    Leads: leads,
+    Payments: payments,
+    Messages: messages,
+    Analytics: analytics,
+    Staff: staff,
+    "My learning": learning,
+    "Find a class": interest,
+  };
+  el("view").innerHTML = views[section]();
+}
+function today() {
+  const day = new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/Los_Angeles",
+  });
+  const next = db.sessions
+    .flatMap((s) => s.meetings.map((m) => [m, s]))
+    .filter(
+      ([m]) =>
+        new Date(m).toLocaleDateString("en-CA", {
+          timeZone: "America/Los_Angeles",
+        }) >= day,
+    )
+    .sort(([a], [b]) => a.localeCompare(b));
+  return (
+    stats([
+      [next.length, "Upcoming meetings"],
+      [
+        db.enrollments.filter((e) => e.status === "enrolled").length,
+        "Enrolled seats",
+      ],
+      [
+        db.enrollments.filter((e) => e.readiness === "needs help").length,
+        "Need setup help",
+      ],
+      [
+        db.user.role === "admin"
+          ? db.leads.filter(
+              (l) =>
+                l.due &&
+                Date.parse(l.due) <= Date.now() &&
+                !["closed", "enrolled"].includes(l.stage),
+            ).length
+          : db.enrollments.filter((e) => e.outcome === "submitted").length,
+        db.user.role === "admin" ? "Follow-ups due" : "Projects to review",
+      ],
+    ]) +
+    "<h2>Teaching schedule</h2>" +
+    list(
+      next,
+      ([m, s]) =>
+        "<article><strong>" +
+        esc(s.title) +
+        "</strong><p>" +
+        esc(when(m)) +
+        " · " +
+        esc(s.location) +
+        '</p><a class="btn" href="#Classes/' +
+        s.id +
+        '">Open classroom</a></article>',
+      "Your next scheduled meeting will appear here.",
+    )
+  );
+}
+function courses() {
+  const edit = (c) =>
+    form(
+      "course",
+      hidden("id", c.id || "") +
+        field("title", "Course title", "text", c.title) +
+        pick(
+          "category",
+          "Category",
+          ["lab", "voice", "foundations", "leadership", "hours"],
+          c.category,
+        ) +
+        field("level", "Level", "text", c.level) +
+        field("duration", "Duration", "text", c.duration) +
+        field("price", "Price in USD", "number", c.price) +
+        field("outcome", "Outcome", "textarea", c.outcome) +
+        pick(
+          "published",
+          "Catalog status",
+          [
+            ["yes", "Published"],
+            ["no", "Draft"],
+          ],
+          c.published ? "yes" : "no",
+        ),
+      "Save course",
+    );
+  return (
+    details("Add a course", edit({})) +
+    db.courses
+      .map((c) =>
+        details(c.title + " · " + money(c.price) + " / " + c.unit, edit(c)),
+      )
+      .join("")
+  );
+}
+function materials() {
+  let add = "";
+  if (db.user.role === "admin") {
+    const common = () =>
+      field("title", "Material title") +
+      pick("course", "Course", [["all", "All courses"], ...courseOptions()]) +
+      pick("visibility", "Audience", ["instructor", "student"]) +
+      pick("published", "Status", [
+        ["yes", "Published"],
+        ["no", "Draft"],
+      ]);
+    add = details(
+      "Add material or a new version",
+      form(
+        "upload",
+        common() +
+          field("file", "Upload slides, workbook or practice file", "file"),
+        "Upload file",
+      ) +
+        form(
+          "material",
+          common() + field("url", "External HTTPS resource", "url"),
+          "Save link",
+        ) +
+        "<p>Reuse the same course, title and audience for a new version. Scheduled classes keep the versions assigned to them. External resources retain their own sharing settings.</p>",
+    );
+  }
+  return (
+    add +
+    list(
+      db.materials,
+      (m) =>
+        "<article><strong>" +
+        esc(m.title) +
+        "</strong><p>Version " +
+        m.version +
+        " · " +
+        esc(m.visibility) +
+        " · " +
+        (m.published ? "Published" : "Draft") +
+        '</p><a target="_blank" rel="noopener" href="' +
+        esc(m.fileKey ? "/file/" + m.id : m.url) +
+        '">Open material</a></article>',
+      "Your course materials will appear here.",
+    )
+  );
+}
+function classes() {
+  const target = location.hash.split("/")[1];
+  if (target && obj("sessions", target).id)
+    return classroom(obj("sessions", target));
+  const add =
+    db.user.role === "admin"
+      ? details(
+          "Schedule a class",
+          form(
+            "session",
+            pick("course", "Course", courseOptions()) +
+              field("title", "Class name") +
+              field("location", "Room or online location") +
+              field(
+                "meetings",
+                "Meeting dates with time zone, separated by commas",
+                "textarea",
+              ) +
+              field("instructor", "Instructor sign-in email", "email") +
+              field("capacity", "Seats", "number", 12) +
+              field("cost", "Direct delivery costs in USD", "number", 0),
+            "Schedule class",
+          ) +
+            "<p>Example date: 2027-01-16T09:00:00-08:00. Include every meeting of a cohort.</p>",
+        )
+      : "";
+  return (
+    add +
+    list(
+      db.sessions,
+      (s) =>
+        "<article><h3>" +
+        esc(s.title) +
+        "</h3>" +
+        esc(when(s.meetings[0])) +
+        " · " +
+        esc(s.location) +
+        '<br><a class="btn" href="#Classes/' +
+        s.id +
+        '">Open classroom</a></article>',
+      "No classes scheduled.",
+    )
+  );
+}
+function classroom(s) {
+  const roster = db.enrollments.filter((e) => e.session === s.id);
+  return (
+    '<a href="#Classes">All classes</a><h2>' +
+    esc(s.title) +
+    "</h2><p>" +
+    esc(s.location) +
+    " · " +
+    esc(s.instructor) +
+    "</p><p>" +
+    s.meetings.map(when).map(esc).join("<br>") +
+    "</p>" +
+    stats([
+      [s.capacity, "Capacity"],
+      [roster.filter((e) => e.status === "enrolled").length, "Enrolled"],
+      [roster.filter((e) => e.status === "waitlisted").length, "Waitlisted"],
+    ]) +
+    '<p><button type="button" id="class-clock">Start classroom timer</button> <output id="elapsed"></output></p><h2>Assigned materials</h2>' +
+    list(
+      db.materials.filter((m) => s.materials.includes(m.id)),
+      (m) =>
+        '<p><a href="' +
+        esc(m.fileKey ? "/file/" + m.id : m.url) +
+        '">' +
+        esc(m.title) +
+        "</a> · v" +
+        m.version +
+        "</p>",
+      "No published materials assigned when the class was scheduled.",
+    ) +
+    (db.user.role === "admin"
+      ? details(
+          "Assign a material version",
+          form(
+            "assignMaterials",
+            hidden("session", s.id) +
+              pick(
+                "material",
+                "Published material",
+                db.materials
+                  .filter(
+                    (m) => m.published && [s.course, "all"].includes(m.course),
+                  )
+                  .map((m) => [m.id, m.title + " v" + m.version]),
+              ),
+            "Assign version",
+          ),
+        )
+      : "") +
+    "<h2>Roster</h2>" +
+    (db.user.role === "admin"
+      ? details(
+          "Enroll a learner",
+          form(
+            "enroll",
+            hidden("session", s.id) +
+              personFields() +
+              field("payer", "Payer or sponsor", "text", "", null, false),
+            "Enroll or waitlist",
+          ),
+        )
+      : "") +
+    list(
+      roster,
+      (e) =>
+        details(
+          (obj("people", e.person).name || "Learner") + " · " + e.status,
+          rosterItem(e, s),
+        ),
+      "The roster is empty.",
+    )
+  );
+}
+function rosterItem(e, s) {
+  let out =
+    "<p>" +
+    esc(obj("people", e.person).email) +
+    " · Setup: " +
+    esc(e.readiness) +
+    " · Outcome: " +
+    esc(e.outcome) +
+    "</p><p>Project: " +
+    esc(e.project || "Awaiting submission") +
+    "</p>";
+  if (e.status === "enrolled")
+    for (const m of s.meetings)
+      out += details(
+        when(m) + " · " + (e.attendance[m] || "pending"),
+        form(
+          "classroom",
+          hidden("enrollment", e.id) +
+            hidden("meeting", m) +
+            pick(
+              "attendance",
+              "Attendance",
+              ["pending", "present", "absent"],
+              e.attendance[m],
+            ) +
+            pick(
+              "outcome",
+              "Course outcome",
+              ["pending", "submitted", "demonstrated"],
+              e.outcome,
+            ) +
+            field("feedback", "Feedback", "textarea", e.feedback, null, false),
+          "Save classroom record",
+        ),
+      );
+  if (db.user.role === "admin" && e.status !== "cancelled") {
+    const targets = db.sessions.filter(
+      (t) => t.course === s.course && t.id !== s.id,
+    );
+    if (targets.length)
+      out += form(
+        "transfer",
+        hidden("enrollment", e.id) +
+          pick(
+            "session",
+            "Transfer to",
+            targets.map((t) => [t.id, t.title]),
+          ),
+        "Transfer enrollment",
+      );
+  }
+  if (db.user.role === "admin" && e.status !== "cancelled")
+    out += form(
+      "cancel",
+      hidden("enrollment", e.id),
+      "Cancel seat and promote next learner",
+    );
+  return out;
+}
+function personFields() {
+  return (
+    field("name", "Full name") +
+    field("email", "Email", "email") +
+    field("organization", "Organization", "text", "", null, false)
+  );
+}
+function people() {
+  return (
+    details(
+      "Add or update a learner",
+      form("person", personFields(), "Save learner"),
+    ) +
+    list(
+      db.people,
+      (p) =>
+        details(
+          p.name + " · " + p.email,
+          "<p>" +
+            esc(p.organization) +
+            "</p>" +
+            list(
+              db.enrollments.filter((e) => e.person === p.id),
+              (e) =>
+                "<p>" +
+                esc(obj("sessions", e.session).title) +
+                " · " +
+                esc(e.status) +
+                " · " +
+                esc(e.outcome) +
+                "</p>",
+              "No enrollments yet.",
+            ),
+        ),
+      "Your learner directory is empty.",
+    )
+  );
+}
+function interest() {
+  const active = available.filter((s) =>
+    s.meetings.some((m) => Date.parse(m) > Date.now()),
+  );
+  const registered =
+    db.user && active.length
+      ? details(
+          "Register for a scheduled class",
+          form(
+            "register",
+            pick(
+              "session",
+              "Scheduled class",
+              active.map((s) => [s.id, s.title + " · " + when(s.meetings[0])]),
+            ) +
+              field("name", "Full name") +
+              field("organization", "Organization", "text", "", null, false),
+            "Request seat",
+          ),
+          true,
+        )
+      : "";
+  return (
+    registered +
+    form(
+      "interest",
+      personFields() +
+        pick(
+          "course",
+          "Course of interest",
+          courseOptions(),
+          new URLSearchParams(location.search).get("course"),
+        ) +
+        field(
+          "goal",
+          "What do you want to build?",
+          "textarea",
+          "",
+          null,
+          false,
+        ) +
+        hidden(
+          "source",
+          new URLSearchParams(location.search).get("source") || "catalog",
+        ) +
+        '<label><input type="checkbox" required name="consent" value="yes">MasterCallers may contact me about this class.</label>',
+      "Request class information",
+    )
+  );
+}
+function leads() {
+  return (
+    details("Capture a training inquiry", interest()) +
+    list(
+      [...db.leads].reverse(),
+      (l) =>
+        details(
+          l.name + " · " + obj("courses", l.course).title + " · " + l.stage,
+          "<p>" +
+            esc(l.email) +
+            " · " +
+            esc(l.organization) +
+            " · " +
+            esc(l.source) +
+            "</p><p>" +
+            esc(l.goal) +
+            "</p>" +
+            (!["enrolled"].includes(l.stage)
+              ? form(
+                  "lead",
+                  hidden("id", l.id) +
+                    pick(
+                      "stage",
+                      "Stage",
+                      ["new", "contacted", "closed"],
+                      l.stage,
+                    ) +
+                    field(
+                      "owner",
+                      "Follow-up owner",
+                      "text",
+                      l.owner,
+                      null,
+                      false,
+                    ) +
+                    field(
+                      "due",
+                      "Follow-up date",
+                      "date",
+                      l.due?.slice(0, 10),
+                      null,
+                      false,
+                    ),
+                  "Save follow-up",
+                ) +
+                form(
+                  "enroll",
+                  hidden("lead", l.id) +
+                    pick(
+                      "session",
+                      "Class",
+                      sessionOptions().filter(
+                        ([k]) => obj("sessions", k).course === l.course,
+                      ),
+                    ) +
+                    field("payer", "Payer", "text", l.email),
+                  "Convert to enrollment",
+                )
+              : ""),
+        ),
+      "No inquiries yet.",
+    )
+  );
+}
+function payments() {
+  return list(
+    db.enrollments,
+    (e) =>
+      details(
+        obj("people", e.person).name +
+          " · " +
+          obj("sessions", e.session).title +
+          " · " +
+          e.payment,
+        "<p>Fee " +
+          money(e.fee) +
+          " · Payer " +
+          esc(e.payer) +
+          "</p>" +
+          form(
+            "payment",
+            hidden("enrollment", e.id) +
+              pick(
+                "payment",
+                "Payment status",
+                [
+                  "unpaid",
+                  "invoiced",
+                  "paid",
+                  "sponsored",
+                  "complimentary",
+                  "refunded",
+                ],
+                e.payment,
+              ) +
+              field("paid", "Net amount received in USD", "number", e.paid),
+            "Update payment record",
+          ),
+      ),
+    "No enrollment payments to reconcile.",
+  );
+}
+function messages() {
+  return (
+    (db.user.role === "admin" && !db.mailEnabled
+      ? "<p>Portal delivery is active. Connect a verified email sender to enable email delivery tracking.</p>"
+      : "") +
+    (db.user.role === "admin"
+      ? details(
+          "Send a portal message",
+          form(
+            "message",
+            field("to", "Recipient sign-in email", "email") +
+              field("subject", "Subject") +
+              field("body", "Message", "textarea"),
+            "Save to recipient inbox",
+          ),
+        )
+      : "") +
+    list(
+      [...db.messages].reverse(),
+      (m) =>
+        "<article><strong>" +
+        esc(m.subject) +
+        "</strong><p>" +
+        esc(m.body) +
+        "</p><small>" +
+        esc(m.to) +
+        " · " +
+        esc(when(m.created)) +
+        " · Portal</small>" +
+        (db.user.role === "admin" && db.mailEnabled
+          ? form(
+              "mail",
+              hidden("id", m.id),
+              m.providerId ? "Refresh delivery status" : "Send email copy",
+            )
+          : "") +
+        (m.delivery ? "<p>Email: " + esc(m.delivery) + "</p>" : "") +
+        "</article>",
+      "No messages yet.",
+    )
+  );
+}
+function analytics() {
+  const active = db.enrollments.filter((e) => e.status === "enrolled"),
+    revenue = db.enrollments.reduce((t, e) => t + e.paid, 0);
+  const closed = active.filter(
+    (e) =>
+      Date.parse(obj("sessions", e.session).meetings.at(-1)) + 14 * 86400000 <=
+      Date.now(),
+  );
+  const basics = active.filter(
+    (e) => obj("sessions", e.session).course === "muse-101",
+  );
+  const progressed = basics.filter((e) =>
+    active.some(
+      (a) =>
+        a.person === e.person &&
+        obj("sessions", a.session).course ===
+          "build-an-application-with-muse" &&
+        Date.parse(a.created) >= Date.parse(e.created) &&
+        Date.parse(a.created) - Date.parse(e.created) <= 60 * 86400000,
+    ),
+  );
+  return (
+    stats([
+      [
+        progressed.length + " / " + basics.length,
+        "Muse enrollments continuing within 60 days",
+      ],
+      [
+        closed.filter((e) => e.responded).length + " / " + closed.length,
+        "14-day follow-up responses / eligible",
+      ],
+      [
+        closed.filter((e) => e.used === "yes").length +
+          " / " +
+          closed.filter((e) => e.responded).length,
+        "Used project / respondents",
+      ],
+      [money(revenue), "Net receipts recorded"],
+      [
+        money(revenue - db.sessions.reduce((t, s) => t + s.cost, 0)),
+        "After direct class costs",
+      ],
+      [db.leads.length, "Inquiries"],
+      [
+        active.filter((e) => e.outcome === "demonstrated").length +
+          " / " +
+          active.length,
+        "Demonstrated / enrolled",
+      ],
+    ]) +
+    "<h2>Class performance</h2>" +
+    list(
+      db.sessions,
+      (s) => {
+        const a = active.filter((e) => e.session === s.id),
+          checks = a.flatMap((e) => Object.values(e.attendance));
+        return (
+          "<article><strong>" +
+          esc(s.title) +
+          "</strong><p>" +
+          a.length +
+          " / " +
+          s.capacity +
+          " seats · " +
+          checks.filter((v) => v === "present").length +
+          " present / " +
+          checks.filter((v) => v !== "pending").length +
+          ' attendance decisions</p><meter min="0" max="' +
+          s.capacity +
+          '" value="' +
+          a.length +
+          '"></meter></article>'
+        );
+      },
+      "Schedule a class to see performance.",
+    ) +
+    "<h2>Lead sources</h2>" +
+    list(
+      [...new Set(db.leads.map((l) => l.source))],
+      (source) => {
+        const ls = db.leads.filter((l) => l.source === source);
+        return (
+          "<p>" +
+          esc(source) +
+          ": " +
+          ls.filter((l) =>
+            db.enrollments.some(
+              (e) =>
+                e.lead === l.id &&
+                e.payment === "paid" &&
+                e.status === "enrolled",
+            ),
+          ).length +
+          " paid / " +
+          ls.length +
+          " inquiries</p>"
+        );
+      },
+      "No lead sources recorded.",
+    )
+  );
+}
+function staff() {
+  return (
+    form(
+      "role",
+      field("email", "Staff sign-in email", "email") +
+        pick("role", "Role", ["instructor", "student", "admin"]),
+      "Save role",
+    ) +
+    list(
+      db.roles,
+      (r) => "<p>" + esc(r.email) + " · " + esc(r.role) + "</p>",
+      "No additional staff roles.",
+    )
+  );
+}
+function learning() {
+  return list(
+    db.enrollments,
+    (e) => {
+      const s = obj("sessions", e.session);
+      return details(
+        s.title + " · " + e.status,
+        "<p>" +
+          s.meetings.map(when).map(esc).join("<br>") +
+          "</p><p>Outcome: " +
+          esc(e.outcome) +
+          " · " +
+          esc(e.feedback || "Awaiting feedback") +
+          "</p>" +
+          (e.status === "enrolled"
+            ? form(
+                "readiness",
+                hidden("enrollment", e.id) +
+                  pick(
+                    "readiness",
+                    "Setup status",
+                    ["pending", "ready", "needs help"],
+                    e.readiness,
+                  ),
+                "Save readiness",
+              ) +
+              form(
+                "submission",
+                hidden("enrollment", e.id) +
+                  field(
+                    "project",
+                    "Project link or evidence",
+                    "textarea",
+                    e.project,
+                  ),
+                "Submit work",
+              ) +
+              form(
+                "followup",
+                hidden("enrollment", e.id) +
+                  pick(
+                    "used",
+                    "Have you used your project outside class?",
+                    ["yes", "no"],
+                    e.used,
+                  ) +
+                  field(
+                    "followup",
+                    "What happened?",
+                    "textarea",
+                    e.followup,
+                    null,
+                    false,
+                  ),
+                "Save follow-up",
+              )
+            : ""),
+        true,
+      );
+    },
+    "When your instructor enrolls your sign-in email, your classes will appear here.",
+  );
+}
+async function refresh() {
+  const cat = await fetch("/api/catalog");
+  if (cat.ok) available = (await cat.json()).sessions;
+  const r = await fetch("/api/office");
+  if (r.status === 401) {
+    const c = await (await fetch("/api/catalog")).json();
+    db = { courses: c.courses };
+    el("title").textContent = "Training inquiries";
+    el("view").innerHTML =
+      '<a class="btn" target="_top" href="/signin-with-chatgpt?return_to=/">Sign in to your workspace</a><h2>Ask about a class</h2>' +
+      interest();
+    return;
+  }
+  if (!r.ok) throw Error("Unable to load records. Reload to retry.");
+  db = await r.json();
+  show();
+}
+document.addEventListener("submit", async (ev) => {
+  const f = ev.target;
+  if (!f.dataset.action) return;
+  ev.preventDefault();
+  const action = f.dataset.action;
+  if (
+    action === "cancel" &&
+    !confirm("Cancel this seat and promote the next waitlisted learner?")
+  )
+    return;
+  const data = new FormData(f);
+  const btn = f.querySelector("button");
+  btn.disabled = true;
+  try {
+    const upload = action === "upload";
+    const r = await fetch("/api/" + action, {
+      method: "POST",
+      headers: upload ? {} : { "Content-Type": "application/json" },
+      body: upload ? data : JSON.stringify(Object.fromEntries(data)),
+    });
+    const result = await r.json();
+    if (!r.ok) throw Error(result.error);
+    await refresh();
+    el("notice").textContent =
+      action === "interest" ? "Your training inquiry was saved." : "Saved.";
+  } catch (e) {
+    el("notice").textContent = e.message;
+  } finally {
+    btn.disabled = false;
+    el("notice").scrollIntoView({ block: "nearest" });
+  }
+});
+document.addEventListener("click", (ev) => {
+  if (ev.target.id !== "class-clock") return;
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+    ev.target.textContent = "Restart classroom timer";
+    return;
+  }
+  const start = Date.now();
+  ev.target.textContent = "Stop timer";
+  el("elapsed").textContent = "0:00";
+  timer = setInterval(() => {
+    const sec = Math.floor((Date.now() - start) / 1000);
+    el("elapsed").textContent =
+      Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }, 1000);
+});
+window.addEventListener("hashchange", () => {
+  if (db?.user) {
+    el("notice").textContent = "";
+    show();
+  }
+});
+refresh().catch((e) => (el("view").textContent = e.message));

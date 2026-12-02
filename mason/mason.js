@@ -368,9 +368,11 @@
   }
 
   function offerClosing(area) {
+    var courses = { websites: 'build-your-first-business-website', mastervoice: 'mastervoice-operator-essentials', 'custom-applications': 'custom-applications-for-your-operation', classes: 'muse-101' };
     addTurn('Mason', LINES.closing);
     showChoices([
       { label: 'Take the ' + area.label, href: area.href },
+      { label: 'Explore the recommended class', href: '/train.html?source=mason#' + courses[area.intent] },
       { label: 'Book a consultation', href: CALENDLY }
     ]);
   }
