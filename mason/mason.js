@@ -146,8 +146,9 @@
   var typeBtn = document.getElementById('mason-type');
   var idMic = document.getElementById('mason-id-mic');
   var statusText = document.getElementById('mason-status-text');
-  var canvas = document.getElementById('mason-orb');
-  if (!panel || !log || !form || !input || !canvas) return;
+  var orbState = { mode: "idle" };
+  var orb = document.getElementById('mason-orb');
+  if (!panel || !log || !form || !input || !orb) return;
 
   var stage = 'new'; // new | awaiting-stuck | awaiting-clarify | open
   var started = false;
@@ -325,12 +326,14 @@
   /* ---------- The diagnostic flow ---------- */
 
   function beginDiagnostic(withVoice) {
+    panel.classList.add("in-session");
     stopSpeaking();
     started = true;
     stage = 'awaiting-stuck';
     chipsEl.classList.add('is-hidden');
     clearChoices();
-    if (!withVoice) { form.hidden = false; }
+    form.hidden = false;
+    if (!withVoice) input.focus();
     addTurn('Mason', LINES.greet);
     addTurn('Mason', LINES.opening);
     afterAudio = function () {
@@ -427,7 +430,7 @@
     if (listening) { stopListening(); setStatus('Ready'); }
     else { stopSpeaking(); startListening(); }
   });
-  canvas.addEventListener('click', function () {
+  orb.addEventListener('click', function () {
     if (!started) beginDiagnostic(true);
   });
 
@@ -454,96 +457,4 @@
     if (event.key === 'Escape') { stopSpeaking(); stopListening(); setStatus('Ready'); }
   });
 
-  /* ---------- The orb: a turning sphere of gold particles with light waves ---------- */
-
-  var orbState = { mode: 'idle', visible: true };
-  var ctx = canvas.getContext('2d');
-  var W = canvas.width, H = canvas.height;
-  var CX = W / 2, CY = H / 2, R = 118;
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  var POINTS = [];
-  (function buildSphere() {
-    var n = 340, golden = Math.PI * (3 - Math.sqrt(5));
-    for (var i = 0; i < n; i++) {
-      var y = 1 - (i / (n - 1)) * 2;
-      var rad = Math.sqrt(Math.max(0, 1 - y * y));
-      var theta = golden * i;
-      POINTS.push({ x: Math.cos(theta) * rad, y: y, z: Math.sin(theta) * rad, s: 0.6 + Math.random() * 0.9 });
-    }
-  })();
-
-  function drawOrb(t) {
-    ctx.clearRect(0, 0, W, H);
-    var speed = orbState.mode === 'thinking' ? 0.0035 : 0.0016;
-    var rot = t * speed;
-    var tilt = 0.42 + Math.sin(t * 0.0004) * 0.06;
-    var pulse = orbState.mode === 'speaking'
-      ? 1 + (Math.sin(t * 0.011) * 0.5 + Math.sin(t * 0.023) * 0.5) * 0.045
-      : 1 + Math.sin(t * 0.0016) * 0.015;
-    var radius = R * pulse * (orbState.mode === 'listening' ? 0.95 : 1);
-
-    // soft glow
-    var glow = ctx.createRadialGradient(CX, CY, radius * 0.2, CX, CY, radius * 1.5);
-    glow.addColorStop(0, 'rgba(226,177,90,0.16)');
-    glow.addColorStop(1, 'rgba(226,177,90,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-
-    // flowing light waves through the sphere
-    for (var wv = 0; wv < 2; wv++) {
-      ctx.beginPath();
-      var baseY = CY + (wv === 0 ? -14 : 22);
-      var amp = (orbState.mode === 'speaking' ? 17 : 11) + wv * 3;
-      for (var x = CX - radius - 34; x <= CX + radius + 34; x += 6) {
-        var dx = (x - CX) / (radius + 34);
-        var fade = Math.max(0, 1 - dx * dx);
-        var y = baseY + Math.sin(x * 0.028 + t * 0.0022 + wv * 2.1) * amp * fade;
-        if (x === CX - radius - 34) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = 'rgba(226,177,90,' + (wv === 0 ? 0.4 : 0.26) + ')';
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
-    }
-
-    // sphere particles
-    var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
-    var cosR = Math.cos(rot), sinR = Math.sin(rot);
-    var f = 340;
-    for (var i = 0; i < POINTS.length; i++) {
-      var p = POINTS[i];
-      var x1 = p.x * cosR - p.z * sinR;
-      var z1 = p.x * sinR + p.z * cosR;
-      var y2 = p.y * cosT - z1 * sinT;
-      var z2 = p.y * sinT + z1 * cosT;
-      var scale = f / (f + z2 * radius);
-      var px = CX + x1 * radius * scale;
-      var py = CY + y2 * radius * scale;
-      var depth = (z2 + 1) / 2; // 0 back, 1 front
-      var alpha = 0.14 + depth * 0.66;
-      var size = p.s * (0.7 + depth * 0.9);
-      ctx.beginPath();
-      ctx.arc(px, py, size, 0, Math.PI * 2);
-      ctx.fillStyle = depth > 0.72
-        ? 'rgba(246,241,232,' + alpha + ')'
-        : 'rgba(226,177,90,' + alpha + ')';
-      ctx.fill();
-    }
-  }
-
-  var rafId = null;
-  function loop(t) {
-    if (orbState.visible) drawOrb(t || 0);
-    rafId = requestAnimationFrame(loop);
-  }
-  if (reduced) {
-    drawOrb(1200);
-  } else {
-    rafId = requestAnimationFrame(loop);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        orbState.visible = entries[0].isIntersecting;
-      }).observe(canvas);
-    }
-  }
 })();
