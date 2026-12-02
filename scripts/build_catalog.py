@@ -19,9 +19,9 @@ HEADER = """<header class="top">
       <nav class="nav" aria-label="Main">
         <a href="/build.html">Build</a>
         <a href="/train.html" aria-current="page">Train</a>
-        <a href="https://mastercallers-training-office.orignial-spa-8509.chatgpt.site">Training office</a>
+        
         <a class="nav-cta" href="/contact.html">Talk to us</a>
-      </nav>
+      <a class="nav-login" href="https://mastercallers-training-office.orignial-spa-8509.chatgpt.site/signin-with-chatgpt?return_to=/" aria-label="Log in to the Training Office">Log in</a></nav>
     </header>"""
 
 
