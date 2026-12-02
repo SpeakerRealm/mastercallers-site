@@ -108,16 +108,17 @@ const tabs = {
     "Staff",
   ],
   instructor: ["Today", "Classes", "Materials", "Messages"],
-  student: ["My learning", "Materials", "Messages", "Find a class"],
+  guest: ["Catalog", "Find a class"],
+  student: ["My learning", "Catalog", "Materials", "Messages", "Find a class"],
 };
 function show() {
   if (timer) {
     clearInterval(timer);
     timer = null;
   }
-  const role = db.user.role;
+  const role = db.user?.role || "guest";
   section =
-    decodeURIComponent(location.hash.slice(1).split("/")[0]) || tabs[role][0];
+    decodeURIComponent(location.hash.slice(1).split("/")[0]) || ((role === "guest" || role === "student") && new URLSearchParams(location.search).has("course") ? "Find a class" : tabs[role][0]);
   if (!tabs[role].includes(section)) section = tabs[role][0];
   el("nav").innerHTML = tabs[role]
     .map(
@@ -131,9 +132,11 @@ function show() {
         "</a>",
     )
     .join("");
-  el("identity").textContent = db.user.email + "  /  " + role;
+  if (db.user) el("identity").textContent = db.user.email + "  /  " + role;
+  else el("identity").innerHTML = '<a target="_top" href="/signin-with-chatgpt?return_to=/">Student and staff sign-in</a>';
   el("title").textContent = section;
   const views = {
+    Catalog: catalog,
     Today: today,
     Courses: courses,
     Classes: classes,
@@ -149,6 +152,22 @@ function show() {
   };
   el("view").innerHTML = views[section]();
 }
+function catalog() {
+  const categories = {lab: "Build-with-AI Lab", voice: "Mastervoice operators", foundations: "Foundations", leadership: "Leadership", hours: "Office hours"};
+  const courses = db.courses.filter(c => c.published);
+  return Object.entries(categories).map(([key, title]) => {
+    const group = courses.filter(c => c.category === key);
+    if (!group.length) return "";
+    return '<section><h2>' + title + '</h2><div class="catalog-grid">' + group.map(c =>
+      '<article><small>' + esc(c.level) + ' · ' + esc(c.duration) + '</small><h3>' +
+      esc(c.title) + '</h3><p>' + esc(c.outcome) + '</p><strong>' + money(c.price) +
+      ' / ' + esc(c.unit) + '</strong>' +
+      (c.does?.length ? details("View syllabus", '<ol>' + c.does.map(step => '<li>' + esc(step) + '</li>').join("") +
+      '</ol><p><strong>You take home</strong> ' + esc(c.takeHome) + '</p>') : '') +
+      '<a class="btn" href="#Find%20a%20class/' + encodeURIComponent(c.id) + '">Ask about this class</a></article>'
+    ).join("") + '</div></section>';
+  }).join("");
+}
 function today() {
   const day = new Date().toLocaleDateString("en-CA", {
     timeZone: "America/Los_Angeles",
@@ -163,6 +182,9 @@ function today() {
     )
     .sort(([a], [b]) => a.localeCompare(b));
   return (
+    (db.user.role === "admin" ? '<article><h2>Training library</h2><p><a href="#Courses">' +
+      db.courses.filter(c => c.published).length + ' published offerings</a> · <a href="#Materials">' +
+      db.materials.length + ' teaching materials</a></p><a class="btn" href="#Classes/schedule/muse-101">Schedule Muse 101</a></article>' : '') +
     stats([
       [next.length, "Upcoming meetings"],
       [
@@ -295,7 +317,7 @@ function classes() {
           "Schedule a class",
           form(
             "session",
-            pick("course", "Course", courseOptions()) +
+            pick("course", "Course", courseOptions(), location.hash.split("/")[2]) +
               field("title", "Class name") +
               field("location", "Room or online location") +
               field(
@@ -309,6 +331,7 @@ function classes() {
             "Schedule class",
           ) +
             "<p>Example date: 2027-01-16T09:00:00-08:00. Include every meeting of a cohort.</p>",
+          target === "schedule",
         )
       : "";
   return (
@@ -500,7 +523,8 @@ function people() {
   );
 }
 function interest() {
-  const active = available.filter((s) =>
+  const selected = location.hash.split("/")[1] || new URLSearchParams(location.search).get("course");
+  const active = available.filter((s) => (!selected || selected === s.course) &&
     s.meetings.some((m) => Date.parse(m) > Date.now()),
   );
   const registered =
@@ -530,7 +554,7 @@ function interest() {
           "course",
           "Course of interest",
           courseOptions(),
-          new URLSearchParams(location.search).get("course"),
+          location.hash.split("/")[1] || new URLSearchParams(location.search).get("course"),
         ) +
         field(
           "goal",
@@ -870,20 +894,18 @@ function learning() {
         true,
       );
     },
-    "When your instructor enrolls your sign-in email, your classes will appear here.",
-  );
+    "Your upcoming classes and assignments will appear here once you enroll.",
+  ) + (db.enrollments.length ? '<a class="btn" href="#Catalog">Browse more classes</a>' : catalog());
 }
 async function refresh() {
   const cat = await fetch("/api/catalog");
-  if (cat.ok) available = (await cat.json()).sessions;
+  if (!cat.ok) throw Error("Unable to load the catalog. Reload to retry.");
+  const publicData = await cat.json();
+  available = publicData.sessions;
   const r = await fetch("/api/office");
   if (r.status === 401) {
-    const c = await (await fetch("/api/catalog")).json();
-    db = { courses: c.courses };
-    el("title").textContent = "Training inquiries";
-    el("view").innerHTML =
-      '<a class="btn" target="_top" href="/signin-with-chatgpt?return_to=/">Sign in to your workspace</a><h2>Ask about a class</h2>' +
-      interest();
+    db = { courses: publicData.courses };
+    show();
     return;
   }
   if (!r.ok) throw Error("Unable to load records. Reload to retry.");
@@ -940,9 +962,10 @@ document.addEventListener("click", (ev) => {
   }, 1000);
 });
 window.addEventListener("hashchange", () => {
-  if (db?.user) {
+  if (db) {
     el("notice").textContent = "";
     show();
+    window.scrollTo(0, 0);
   }
 });
 refresh().catch((e) => (el("view").textContent = e.message));
