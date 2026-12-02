@@ -211,3 +211,13 @@ meter {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.catalog-grid article { margin: 0; }
+.catalog-grid h3 { margin: 8px 0; }
+.catalog-grid details { margin-top: 12px; padding: 8px 12px; }
