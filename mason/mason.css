@@ -1,40 +1,93 @@
-/* Mason on the MasterCallers homepage.
+/* Mason on the MasterCallers homepage — dark hero design.
    Layered on the brand variables in /styles.css. styles.css is untouched. */
 
 @media (min-width: 960px) {
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
     column-gap: 56px;
     max-width: 1280px;
     align-items: start;
   }
-  .hero > .kicker,
-  .hero > h1,
-  .hero > .lede,
-  .hero > .action {
-    grid-column: 1;
-  }
-  .hero > .mason-panel {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    margin-top: 6px;
-  }
 }
 
+.hero-copy .lede {
+  font-size: 19px;
+}
+
+.mason-actions {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.mason-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-amber);
+  color: #17140f;
+  border: 1px solid var(--color-amber);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 14px 22px;
+  transition: filter 150ms ease;
+}
+
+.mason-start:hover {
+  filter: brightness(1.07);
+}
+
+.mason-start svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.mason-type {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 6px 2px;
+}
+
+.mason-alt {
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.mason-alt a {
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.mason-alt a:hover {
+  color: var(--color-amber);
+}
+
+/* ---------- Mason panel ---------- */
+
 .mason-panel {
-  margin-top: 44px;
+  margin-top: 40px;
   border: 1px solid var(--color-line);
   background: #141519;
-  padding: 26px 26px 22px;
+  padding: 24px 24px 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 @media (min-width: 960px) {
   .mason-panel {
-    margin-top: 6px;
+    margin-top: 2px;
   }
 }
 
@@ -42,84 +95,92 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 #mason-orb {
-  width: 216px;
-  height: 216px;
+  width: 300px;
+  height: 300px;
+  max-width: 100%;
   display: block;
   cursor: pointer;
 }
 
-.mason-mic {
+.mason-id {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  border-top: 1px solid var(--color-line);
+  padding-top: 16px;
+}
+
+.mason-id-mic {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid var(--color-amber);
-  background: transparent;
   color: var(--color-amber);
-  transition: background 150ms ease, color 150ms ease;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
-.mason-mic svg {
-  width: 21px;
-  height: 21px;
+.mason-id-mic svg {
+  width: 20px;
+  height: 20px;
   display: block;
 }
 
-.mason-mic:hover {
-  background: color-mix(in oklab, var(--color-amber) 14%, transparent);
-}
-
-.mason-mic.is-live {
+.mason-panel.is-listening .mason-id-mic {
   background: var(--color-amber);
   color: #17140f;
 }
 
-.mason-mic.is-hidden {
-  display: none;
+.mason-panel.is-speaking .mason-id-mic {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-amber) 18%, transparent);
+}
+
+.mason-id-name {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-fg);
+  letter-spacing: -0.01em;
+}
+
+.mason-id-line {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--color-muted);
+  margin-top: 1px;
 }
 
 .mason-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--color-muted);
-  font-size: 13.5px;
-  letter-spacing: 0.01em;
-  text-align: center;
-  min-height: 1.4em;
 }
 
-.mason-kicker {
-  color: var(--color-amber);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-size: 11.5px;
-  font-weight: 650;
-  margin-bottom: 8px;
+.mason-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #8fbf6f;
+  flex: none;
 }
 
-.mason-name {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 34px;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  color: var(--color-fg);
+.mason-panel.is-listening .mason-dot {
+  background: var(--color-amber);
 }
 
-.mason-name em {
-  font-style: italic;
-}
-
-.mason-intro {
-  margin-top: 10px;
-  color: var(--color-muted);
-  font-size: 15.5px;
-  line-height: 1.55;
-}
+/* ---------- Conversation ---------- */
 
 .mason-log {
   display: flex;
@@ -177,10 +238,41 @@
   color: #17140f;
 }
 
+.mason-choices {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mason-choices:empty {
+  display: none;
+}
+
+.mason-choice {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: 1px solid var(--color-amber);
+  background: var(--color-amber);
+  color: #17140f;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.mason-choice.secondary {
+  background: transparent;
+  color: var(--color-amber);
+}
+
 .mason-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.mason-chips.is-hidden {
+  display: none;
 }
 
 .mason-chips button {
@@ -202,6 +294,10 @@
 .mason-form {
   display: flex;
   gap: 8px;
+}
+
+.mason-form[hidden] {
+  display: none;
 }
 
 .mason-form input {
@@ -240,12 +336,106 @@
   line-height: 1.5;
 }
 
+/* ---------- What Mason can help you find ---------- */
+
+.mason-find {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 58px 28px 62px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+@media (min-width: 960px) {
+  .mason-find {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: 56px;
+    padding-left: max(28px, calc((100vw - 1280px) / 2 + 28px));
+    padding-right: max(28px, calc((100vw - 1280px) / 2 + 28px));
+  }
+}
+
+.mason-find h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 3.6vw, 50px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  max-width: 11ch;
+}
+
+.mason-sample {
+  background: #fffdf7;
+  border: 1px solid #e2dac8;
+  padding: 26px 28px 24px;
+  max-width: 600px;
+}
+
+.mason-sample-tag {
+  display: inline-block;
+  background: color-mix(in oklab, var(--color-amber) 26%, white);
+  color: #7a5410;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  margin-bottom: 14px;
+}
+
+.mason-sample h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 27px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.mason-sample-body {
+  margin-top: 9px;
+  color: var(--color-ink-soft);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.mason-sample-docs {
+  display: flex;
+  gap: 9px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.mason-sample-docs svg {
+  width: 21px;
+  height: 27px;
+  stroke: #b3862c;
+}
+
+.mason-sample-docs svg.dim {
+  stroke: #cfc7b4;
+}
+
+.mason-sample-stat {
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: var(--color-ink-soft);
+}
+
+.mason-sample-stat strong {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
 @media (max-width: 480px) {
   #mason-orb {
-    width: 184px;
-    height: 184px;
+    width: 248px;
+    height: 248px;
   }
   .mason-panel {
-    padding: 22px 18px 18px;
+    padding: 20px 16px 16px;
+  }
+  .mason-find {
+    padding: 44px 20px 48px;
   }
 }
