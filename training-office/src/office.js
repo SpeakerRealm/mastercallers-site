@@ -135,7 +135,7 @@ function show() {
     )
     .join("");
   if (db.user) el("identity").textContent = db.user.email + "  /  " + role;
-  else el("identity").innerHTML = '<a target="_top" href="/signin-with-chatgpt?return_to=/">Student and staff sign-in</a>';
+  else el("identity").innerHTML = '<div class="actions"><a class="btn" target="_top" href="/login/student">Student login</a><a class="btn" target="_top" href="/login/admin">Admin login</a></div>';
   el("title").textContent = section;
   const views = {
     Catalog: catalog,
