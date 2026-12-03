@@ -134,7 +134,7 @@ function show() {
         "</a>",
     )
     .join("");
-  if (db.user) el("identity").textContent = db.user.email + "  /  " + role;
+  if (db.user) el("identity").innerHTML = esc(db.user.email) + "  /  " + esc(role) + ' &nbsp;<a class="btn" href="/logout">Sign out</a>';
   else el("identity").innerHTML = '<div class="actions"><a class="btn" target="_top" href="/login/student">Student login</a><a class="btn" target="_top" href="/login/admin">Admin login</a></div>';
   el("title").textContent = section;
   const views = {

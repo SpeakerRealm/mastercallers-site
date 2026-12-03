@@ -1,7 +1,8 @@
-import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 const contents = async (path) => readFile(path, "utf8");
-await mkdir("dist/.openai", { recursive: true });
 await mkdir("dist/server", { recursive: true });
+// The ChatGPT Sites artifact is gone: this is a plain Cloudflare Worker.
+await rm("dist/.openai", { recursive: true, force: true });
 let kit = [];
 try {
   kit = JSON.parse(await contents("private-materials/index.json"));
@@ -32,4 +33,34 @@ await writeFile(
   "dist/server/index.js",
   source + (await contents("src/server.js")),
 );
-await copyFile(".openai/hosting.json", "dist/.openai/hosting.json");
+await writeFile(
+  "dist/wrangler.toml",
+  `# MasterCallers Training Office - Cloudflare Worker deploy config.
+# Deploy from the training-office directory:
+#   npm run build && npx wrangler deploy -c dist/wrangler.toml
+# (or upload server/index.js in the Cloudflare dashboard with the same
+# binding and vars).
+name = "mastercallers-training-office"
+main = "server/index.js"
+compatibility_date = "2025-01-01"
+
+# Records and uploaded materials live in this private R2 bucket.
+# Set bucket_name to the bucket in your account before deploying.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "mastercallers-training-office"
+
+[vars]
+OWNER_EMAIL = "terrence@mastercallers.ai"
+SUPABASE_URL = "https://gtkjmtzgndzefdfbetxq.supabase.co"
+# Public client key for the MasterCallers Supabase project; fill in at
+# deploy time (Supabase dashboard -> Project Settings -> API -> anon key).
+# It is a public key, but it is supplied per deployment, never committed.
+SUPABASE_ANON_KEY = ""
+
+# Secrets (set with: npx wrangler secret put <NAME> -c dist/wrangler.toml):
+#   RESEND_API_KEY - enables staff-triggered email delivery
+#   MAIL_FROM      - verified sender for that delivery
+`,
+);
+console.log("Built dist/server/index.js and dist/wrangler.toml");

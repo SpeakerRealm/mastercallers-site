@@ -1,6 +1,6 @@
 // Keep the pre-rendered catalog and email inquiry route usable if the office is offline.
 (async function syncTrainingOffice() {
-  const office = 'https://mastercallers-training-office.orignial-spa-8509.chatgpt.site';
+  const office = 'https://mastercallers-training-office.realmops.workers.dev';
   let data;
   try {
     const response = await fetch(office + '/api/catalog', {credentials:'omit', signal:AbortSignal.timeout(4500)});

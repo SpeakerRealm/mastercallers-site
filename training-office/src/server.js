@@ -77,15 +77,161 @@ function initial() {
     messages: [],
   };
 }
-function identity(req, env, state) {
-  const uid = req.headers.get("oai-authenticated-user-id"),
-    address = email(req.headers.get("oai-authenticated-user-email"));
-  if (!uid || !address) return null;
-  const role =
-    address === email(env.OWNER_EMAIL)
-      ? "admin"
-      : state.roles.find((r) => r.email === address)?.role || "student";
-  return { uid, email: address, role };
+// --- Supabase Auth -------------------------------------------------------
+// Identity comes only from Supabase-issued JWTs, verified against the
+// project JWKS. Session tokens travel in httpOnly cookies set by the
+// office's own /login and /signup endpoints. No identity header is read.
+const ACCESS_COOKIE = "mc_access";
+const REFRESH_COOKIE = "mc_refresh";
+const REFRESH_MAX_AGE = 30 * 24 * 3600;
+const b64urlBytes = (s) => {
+  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)), (c) =>
+    c.charCodeAt(0),
+  );
+};
+const b64urlJson = (s) => JSON.parse(new TextDecoder().decode(b64urlBytes(s)));
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.get("Cookie") || "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  return out;
+}
+const sessionCookie = (name, value, maxAge) =>
+  `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+const clearCookie = (name) =>
+  `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+let jwksCache = { keys: [], fetchedAt: 0 };
+async function jwks(env, force = false) {
+  if (
+    !force &&
+    jwksCache.keys.length &&
+    Date.now() - jwksCache.fetchedAt < 600000
+  )
+    return jwksCache.keys;
+  const res = await fetch(env.SUPABASE_URL + "/auth/v1/.well-known/jwks.json");
+  requireValue(res.ok, "Unable to load signing keys.", 502);
+  const body = await res.json();
+  jwksCache = { keys: body.keys || [], fetchedAt: Date.now() };
+  return jwksCache.keys;
+}
+async function verifyToken(token, env) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return null;
+    const header = b64urlJson(parts[0]);
+    const verifyAlg =
+      header.alg === "RS256"
+        ? { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }
+        : header.alg === "ES256"
+          ? { name: "ECDSA", hash: "SHA-256" }
+          : null;
+    if (!verifyAlg) return null;
+    let jwk = (await jwks(env)).find((k) => k.kid === header.kid);
+    if (!jwk) jwk = (await jwks(env, true)).find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      jwk.kty === "EC" ? { name: "ECDSA", namedCurve: "P-256" } : verifyAlg,
+      false,
+      ["verify"],
+    );
+    const ok = await crypto.subtle.verify(
+      verifyAlg,
+      key,
+      b64urlBytes(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1]),
+    );
+    if (!ok) return null;
+    const payload = b64urlJson(parts[1]);
+    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (
+      !payload.sub ||
+      !payload.email ||
+      payload.exp * 1000 <= Date.now() ||
+      payload.iss !== env.SUPABASE_URL + "/auth/v1" ||
+      !aud.includes("authenticated")
+    )
+      return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+async function supabaseAuth(env, path, body) {
+  const res = await fetch(env.SUPABASE_URL + "/auth/v1" + path, {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+}
+function storeSession(ctx, data) {
+  ctx.cookies.push(
+    sessionCookie(ACCESS_COOKIE, data.access_token, data.expires_in || 3600),
+    sessionCookie(REFRESH_COOKIE, data.refresh_token, REFRESH_MAX_AGE),
+  );
+}
+// Resolve the caller from the session cookies. When the access token no
+// longer verifies, one refresh attempt mints a new pair; the new cookies
+// are queued on ctx and appended to the response by the fetch wrapper.
+async function authenticate(req, env, ctx) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
+  const cookies = parseCookies(req);
+  let token = cookies[ACCESS_COOKIE];
+  let payload = token ? await verifyToken(token, env) : null;
+  if (!payload && cookies[REFRESH_COOKIE]) {
+    const { ok, data } = await supabaseAuth(
+      env,
+      "/token?grant_type=refresh_token",
+      { refresh_token: cookies[REFRESH_COOKIE] },
+    );
+    if (ok && data.access_token) {
+      storeSession(ctx, data);
+      token = data.access_token;
+      payload = await verifyToken(token, env);
+    }
+  }
+  if (!payload) return null;
+  return { uid: payload.sub, email: email(payload.email), token };
+}
+async function profileRole(session, env) {
+  try {
+    const res = await fetch(
+      env.SUPABASE_URL +
+        "/rest/v1/profiles?id=eq." +
+        encodeURIComponent(session.uid) +
+        "&select=role",
+      {
+        headers: {
+          apikey: env.SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + session.token,
+        },
+      },
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows) && rows.length ? rows[0].role : null;
+  } catch {
+    return null;
+  }
+}
+async function identity(req, env, state, ctx) {
+  const session = await authenticate(req, env, ctx);
+  if (!session) return null;
+  let role;
+  if (session.email === email(env.OWNER_EMAIL)) role = "admin";
+  else if ((await profileRole(session, env)) === "admin") role = "admin";
+  else
+    role =
+      state.roles.find((r) => r.email === session.email)?.role || "student";
+  return { uid: session.uid, email: session.email, role };
 }
 function teach(u, s) {
   return (
@@ -553,10 +699,10 @@ async function load(env) {
   for (const m of seedMaterials()) if (!ids.has(m.id)) state.materials.push(m);
   return { state, etag: obj.etag };
 }
-async function change(env, req, action, b) {
+async function change(env, u, action, b) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const { state, etag } = await load(env);
-    mutate(state, identity(req, env, state), action, b);
+    mutate(state, u, action, b);
     const stored = await env.BUCKET.put(stateKey, JSON.stringify(state), {
       onlyIf: etag ? { etagMatches: etag } : { etagDoesNotMatch: "*" },
     });
@@ -578,8 +724,25 @@ function publicCatalog(value) {
     },
   });
 }
-export default {
-  async fetch(req, env) {
+const pageHeaders = {
+  ...headers,
+  "Content-Type": "text/html; charset=utf-8",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'self'",
+};
+const htmlPage = (body, status = 200) =>
+  new Response(body, { status, headers: pageHeaders });
+const redirect303 = (location) =>
+  new Response(null, { status: 303, headers: { ...headers, Location: location } });
+const safeReturn = (value) => {
+  const s = String(value || "");
+  return /^\/[A-Za-z0-9\/#_%.-]*$/.test(s) && !s.startsWith("//") ? s : "/";
+};
+function authPage(kind, { returnTo = "/", error = "", notice = "" } = {}) {
+  const signup = kind === "signup";
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${signup ? "Create your account" : "Sign in"} · MasterCallers</title><link rel="stylesheet" href="/office.css"><main><h1>${signup ? "Create your account" : "Sign in to the Training Office"}</h1>${error ? `<p role="alert">${error}</p>` : ""}${notice ? `<p>${notice}</p>` : ""}<form method="POST" action="${signup ? "/signup" : "/login"}"><input type="hidden" name="return_to" value="${returnTo}"><p><label>Email<br><input type="email" name="email" required autocomplete="email"></label></p><p><label>Password<br><input type="password" name="password" required autocomplete="${signup ? "new-password" : "current-password"}"></label></p><p><button class="btn" type="submit">${signup ? "Create account" : "Sign in"}</button></p></form>${signup ? `<p>Already have an account? <a href="/login">Sign in</a></p>` : `<p>New student? <a href="/signup">Create an account</a></p>`}</main></html>`;
+}
+async function handle(req, env, ctx) {
     try {
       const url = new URL(req.url),
         path = url.pathname;
@@ -603,16 +766,72 @@ export default {
         return new Response(JS, {
           headers: { "Content-Type": "application/javascript" },
         });
+      if (path === "/logout") {
+        ctx.cookies.push(clearCookie(ACCESS_COOKIE), clearCookie(REFRESH_COOKIE));
+        return redirect303("/");
+      }
+      if (path === "/login" || path === "/signup") {
+        const kind = path.slice(1);
+        if (req.method === "GET") {
+          const target = safeReturn(url.searchParams.get("return_to"));
+          if (await authenticate(req, env, ctx)) return redirect303(target);
+          return htmlPage(authPage(kind, { returnTo: target }));
+        }
+        requireValue(req.method === "POST", "Page unavailable.", 404);
+        requireValue(
+          req.headers.get("Origin") === url.origin,
+          "Submit from this application.",
+          403,
+        );
+        requireValue(
+          env.SUPABASE_URL && env.SUPABASE_ANON_KEY,
+          "Sign-in is not configured.",
+          503,
+        );
+        const form = await req.formData();
+        const address = validEmail(form.get("email"));
+        const password = String(form.get("password") || "");
+        requireValue(password, "Enter your password.");
+        const target = safeReturn(form.get("return_to"));
+        const { ok, data } = await supabaseAuth(
+          env,
+          kind === "signup" ? "/signup" : "/token?grant_type=password",
+          { email: address, password },
+        );
+        if (!ok)
+          return htmlPage(
+            authPage(kind, {
+              returnTo: target,
+              error:
+                kind === "signup"
+                  ? "We could not create that account. The email may already be registered, or the password is too weak."
+                  : "Sign-in failed. Check your email and password and try again.",
+            }),
+            401,
+          );
+        if (data.access_token) {
+          storeSession(ctx, data);
+          return redirect303(target);
+        }
+        // Sign-up succeeded but email confirmation is required first.
+        return htmlPage(
+          authPage("login", {
+            returnTo: target,
+            notice:
+              "Account created. Confirm your email address, then sign in.",
+          }),
+        );
+      }
       const { state } = await load(env),
-        u = identity(req, env, state);
+        u = await identity(req, env, state, ctx);
       if (req.method === "GET" && ["/login/admin", "/login/student"].includes(path)) {
         const admin = path === "/login/admin";
         const redirect = (destination) => new Response(null, {
           status: 303, headers: { ...headers, Location: destination }
         });
-        if (!u) return redirect("/signin-with-chatgpt?return_to=" + encodeURIComponent(path));
+        if (!u) return redirect("/login?return_to=" + encodeURIComponent(path));
         if (admin && u.role !== "admin") {
-          return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administrator access · MasterCallers</title><link rel="stylesheet" href="/office.css"><main><h1>Administrator access required</h1><p>Your signed-in account does not have administrator access. Open this link in a private browser window and sign in with your authorized administrator account.</p><a class="btn" href="/">Open my training workspace</a></main></html>`, {
+          return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administrator access · MasterCallers</title><link rel="stylesheet" href="/office.css"><main><h1>Administrator access required</h1><p>Your signed-in account does not have administrator access. Sign in with your authorized administrator account to continue.</p><a class="btn" href="/login?return_to=%2Flogin%2Fadmin">Sign in as administrator</a> <a class="btn" href="/">Open my training workspace</a></main></html>`, {
             status: 403, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" }
           });
         }
@@ -728,7 +947,7 @@ export default {
           );
           requireValue(res.ok, "Unable to refresh delivery status.", 502);
           const v = await res.json();
-          await change(env, req, "mailStatus", {
+          await change(env, u, "mailStatus", {
             id: m.id,
             delivery: optional(v.last_event) || "accepted",
             providerId: m.providerId,
@@ -739,7 +958,7 @@ export default {
             "Old unconfirmed send. Reconcile with the provider before retrying.",
             409,
           );
-          await change(env, req, "mailStatus", {
+          await change(env, u, "mailStatus", {
             id: m.id,
             delivery: "sending",
             attempted: m.attempted || now(),
@@ -755,7 +974,7 @@ export default {
             }),
           });
           if (!res.ok) {
-            await change(env, req, "mailStatus", {
+            await change(env, u, "mailStatus", {
               id: m.id,
               delivery: "send failed",
             });
@@ -766,7 +985,7 @@ export default {
             );
           }
           const result = await res.json();
-          await change(env, req, "mailStatus", {
+          await change(env, u, "mailStatus", {
             id: m.id,
             delivery: "accepted",
             providerId: result.id,
@@ -792,7 +1011,7 @@ export default {
         b.fileKey = "materials/" + id();
         await env.BUCKET.put(b.fileKey, file.stream());
         try {
-          await change(env, req, "material", b);
+          await change(env, u, "material", b);
         } catch (e) {
           await env.BUCKET.delete(b.fileKey);
           throw e;
@@ -808,7 +1027,7 @@ export default {
         const b = JSON.parse(raw);
         delete b.fileKey;
         delete b.filename;
-        await change(env, req, action, b);
+        await change(env, u, action, b);
       }
       return json({ saved: true });
     } catch (e) {
@@ -823,5 +1042,12 @@ export default {
         e.status || (e instanceof SyntaxError ? 400 : 500),
       );
     }
+}
+export default {
+  async fetch(req, env) {
+    const ctx = { cookies: [] };
+    const res = await handle(req, env, ctx);
+    for (const c of ctx.cookies) res.headers.append("Set-Cookie", c);
+    return res;
   },
 };
