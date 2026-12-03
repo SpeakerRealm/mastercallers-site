@@ -52,6 +52,17 @@ test("enrollment, data boundaries, capacity, materials, readiness and classroom 
     assert.equal(code, 200, JSON.stringify(result));
     return result;
   }
+  const login = (path, email) => worker.fetch(new Request(origin + "/login/" + path, {
+    headers: email ? {"oai-authenticated-user-id": "test-id", "oai-authenticated-user-email": email} : {}
+  }), env);
+  for (const portal of ["admin", "student"]) {
+    const guest = await login(portal);
+    assert.equal(guest.status, 303);
+    assert.equal(guest.headers.get("Location"), "/signin-with-chatgpt?return_to=%2Flogin%2F" + portal);
+  }
+  assert.equal((await login("admin", "owner@example.test")).headers.get("Location"), "/#Today");
+  assert.equal((await login("admin", "learner@example.test")).status, 403);
+  assert.equal((await login("student", "learner@example.test")).headers.get("Location"), "/#My%20learning");
   assert.equal((await ok("catalog")).courses.length, 23);
   assert.equal((await api("office"))[0], 401);
   assert.equal(

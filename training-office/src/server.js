@@ -605,6 +605,19 @@ export default {
         });
       const { state } = await load(env),
         u = identity(req, env, state);
+      if (req.method === "GET" && ["/login/admin", "/login/student"].includes(path)) {
+        const admin = path === "/login/admin";
+        const redirect = (destination) => new Response(null, {
+          status: 303, headers: { ...headers, Location: destination }
+        });
+        if (!u) return redirect("/signin-with-chatgpt?return_to=" + encodeURIComponent(path));
+        if (admin && u.role !== "admin") {
+          return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administrator access · MasterCallers</title><link rel="stylesheet" href="/office.css"><main><h1>Administrator access required</h1><p>Your signed-in account does not have administrator access. Open this link in a private browser window and sign in with your authorized administrator account.</p><a class="btn" href="/">Open my training workspace</a></main></html>`, {
+            status: 403, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" }
+          });
+        }
+        return redirect(admin ? "/#Today" : u.role === "student" ? "/#My%20learning" : "/");
+      }
       if (path === "/api/catalog" && req.method === "GET")
         return publicCatalog({
           courses: state.courses.filter((c) => c.published),

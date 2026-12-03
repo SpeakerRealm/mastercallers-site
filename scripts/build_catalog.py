@@ -21,7 +21,7 @@ HEADER = """<header class="top">
         <a href="/train.html" aria-current="page">Train</a>
         
         <a class="nav-cta" href="/contact.html">Talk to us</a>
-      <a class="nav-login" href="https://mastercallers-training-office.orignial-spa-8509.chatgpt.site/signin-with-chatgpt?return_to=/" aria-label="Log in to the Training Office">Log in</a></nav>
+      <a class="nav-login" href="https://mastercallers-training-office.orignial-spa-8509.chatgpt.site/login/student">Student login</a><a class="nav-login" href="https://mastercallers-training-office.orignial-spa-8509.chatgpt.site/login/admin">Admin login</a></nav>
     </header>"""
 
 
