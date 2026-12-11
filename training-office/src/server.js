@@ -824,6 +824,8 @@ async function handle(req, env, ctx) {
       }
       const { state } = await load(env),
         u = await identity(req, env, state, ctx);
+      if (path === "/api/operate-runner-result") return await deviceResult(req, env, state);
+      if (/^\/classroom\/[^/]+$/.test(path)) return await classroom(req, env, state, u, url);
       if (req.method === "GET" && ["/login/admin", "/login/student"].includes(path)) {
         const admin = path === "/login/admin";
         const redirect = (destination) => new Response(null, {
