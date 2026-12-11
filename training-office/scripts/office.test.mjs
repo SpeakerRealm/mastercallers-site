@@ -338,6 +338,64 @@ test("enrollment, data boundaries, capacity, materials, readiness and classroom 
     )[0],
     403,
   );
+  const workspace = "/classroom/" + a.enrollments[0].id;
+  const project = (who, fields, suffix = "") => worker.fetch(new Request(origin+workspace+suffix, {
+    method:fields ? "POST" : "GET",
+    headers:{Origin:origin,Cookie:cookieFor(who)},
+    body:fields ? new URLSearchParams(fields) : undefined
+  }),env);
+  const version = async () => (await (await project("a")).text()).match(/name="version" value="([^"]*)"/)[1];
+  assert.equal((await project("b")).status,403);
+  assert.equal((await project("teacher")).status,404);
+  assert.equal((await project("a",{version:"",action:"save",brief:"Compare calls",evidence:"Two tests"})).status,303);
+  assert.equal((await project("a",{version:"",action:"save",brief:"Stale"})).status,409);
+  const job = await (await project("a",null,"?download=job")).json();
+  assert.equal(job.brief,"Compare calls");
+  assert.equal((await project("a",{version:await version(),action:"import",receipt:JSON.stringify({
+    ...job, model:"test-model",provider:"claude",result:"First example",usage:{input_tokens:2}
+  })})).status,303);
+  assert.equal((await project("a",{version:await version(),action:"share"})).status,303);
+  assert.match(await (await project("teacher")).text(),/First example/);
+  assert.equal((await project("teacher",{version:await version(),action:"manual"})).status,403);
+  assert.equal((await project("a",{version:await version(),action:"save",brief:"Private revision"})).status,303);
+  assert.doesNotMatch(await (await project("teacher")).text(),/Private revision/);
+  assert.equal((await project("a",{version:await version(),action:"unshare"})).status,303);
+  assert.equal((await project("teacher")).status,404);
+  const pair = async () => (await project("a",{version:await version(),action:"connect"})).json();
+  const sendResult = job => {
+    const body = JSON.stringify({...job,provider:"grok",model:"local-test",result:"Local result"});
+    return worker.fetch(new Request(origin+"/api/operate-runner-result",{method:"POST",
+      headers:{Authorization:"Bearer "+job.token,"Content-Type":"application/json","Content-Length":String(body.length)},body}),env);
+  };
+  const disconnected = await pair();
+  assert.equal((await project("a",{version:await version(),action:"disconnect"})).status,303);
+  assert.equal((await sendResult(disconnected)).status,401);
+  const paired = await pair();
+  assert.equal((await sendResult(paired)).status,200);
+  assert.equal((await sendResult(paired)).status,401);
+  const originalFetch = globalThis.fetch;
+  let paidCalls = 0;
+  env.OPERATE_SPONSORED_LABS = JSON.stringify({[sess.id]:{
+    key:"fixture-only",provider:"openai",model:"fixture-model",payer:"Test team",maxRuns:1
+  }});
+  globalThis.fetch = (url, options) => {
+    if (url === "https://api.openai.com/v1/chat/completions") {
+      paidCalls++;
+      return Promise.resolve(Response.json({choices:[{message:{content:"Sponsored result"}}]}));
+    }
+    return originalFetch(url, options);
+  };
+  try {
+    const v = await version();
+    assert.equal((await project("a",{version:v,action:"sponsored"})).status,303);
+    assert.equal((await project("a",{version:v,action:"sponsored"})).status,409);
+    assert.equal((await project("a",{version:await version(),action:"sponsored"})).status,429);
+    assert.equal(paidCalls,1);
+    assert.match(await (await project("a",null,"?download=export")).text(),/Sponsored result/);
+  } finally {
+    delete env.OPERATE_SPONSORED_LABS;
+    globalThis.fetch = originalFetch;
+  }
   await ok("readiness", "a", {
     enrollment: a.enrollments[0].id,
     readiness: "needs help",
