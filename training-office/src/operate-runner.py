@@ -43,8 +43,45 @@ def run(job, provider, model, key):
             "model": data.get("model", model), "result": result, "usage": data.get("usage", {})}
 
 
+def vault():
+    try:
+        import keyring
+    except ImportError:
+        sys.exit("Install the optional keyring package to save a connection. A single run can use a hidden prompt.")
+    # Only accept a system vault. Never fall back to plaintext credential files.
+    backend = keyring.get_keyring()
+    if not type(backend).__module__.startswith(("keyring.backends.macOS", "keyring.backends.Windows", "keyring.backends.SecretService")):
+        sys.exit("No supported OS credential vault selected. Use an environment variable or the hidden prompt.")
+    return backend
+
+
+def manage_connection():
+    parser = argparse.ArgumentParser(description="Manage an OPERATE key in this device's credential vault.")
+    parser.add_argument("operation", choices=["connect", "disconnect", "connections"])
+    parser.add_argument("provider", choices=PROVIDERS, nargs="?")
+    args = parser.parse_args()
+    backend = vault()
+    if args.operation == "connections":
+        for name in PROVIDERS:
+            print(name, "connected" if backend.get_password("OPERATE", name) else "disconnected")
+        return
+    if not args.provider:
+        parser.error("Choose a provider.")
+    if args.operation == "connect":
+        secret = getpass.getpass("Provider API key (saved only in this device's credential vault): ")
+        if not secret.strip():
+            parser.error("Empty key.")
+        backend.set_password("OPERATE", args.provider, secret.strip())
+    elif backend.get_password("OPERATE", args.provider):
+        backend.delete_password("OPERATE", args.provider)
+    print("Local connection updated.")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("connect", "disconnect", "connections"):
+        return manage_connection()
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vault", action="store_true", help="Use this device's saved OPERATE key")
     parser.add_argument("job", type=Path)
     parser.add_argument("provider", choices=PROVIDERS)
     parser.add_argument("model", help="An enabled chat model ID from your provider account")
@@ -58,7 +95,8 @@ def main():
     print(json.dumps(job["brief"], ensure_ascii=True))
     if input("Type RUN to send this brief and use your API billing: ") != "RUN":
         return
-    key = os.environ.get(variable) or getpass.getpass("Provider API key (hidden, this run only): ")
+    key = vault().get_password("OPERATE", args.provider) if args.vault else os.environ.get(variable)
+    key = key or getpass.getpass("Provider API key (hidden, this run only): ")
     # Reserve a new output path before making a billable request.
     with open(
             args.output, "x", encoding="utf-8", opener=lambda p, f: os.open(p, f, 0o600)) as out:
