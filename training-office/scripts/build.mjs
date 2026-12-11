@@ -16,6 +16,7 @@ for (const m of kit)
     );
 let source = "const PACK = " + JSON.stringify(kit) + ";\n";
 for (const [key, path] of Object.entries({
+  CLASSROOM_RUNNER: "src/operate-runner.py",
   JS: "src/office.js",
   CSS: "src/office.css",
   HTML: "src/index.html",
@@ -31,7 +32,7 @@ for (const [key, path] of Object.entries({
 }
 await writeFile(
   "dist/server/index.js",
-  source + (await contents("src/server.js")),
+  source + (await contents("src/device-ticket.js")) + "\n" + (await contents("src/sponsored.js")) + "\n" + (await contents("src/classroom.js")) + "\n" + (await contents("src/server.js")),
 );
 await writeFile(
   "dist/wrangler.toml",
