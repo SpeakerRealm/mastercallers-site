@@ -45,7 +45,12 @@ async function classroom(req, env, state, user, url) {
     }
     const form = '<form method="post"><input type="hidden" name="version" value="' + classroomEscape(obj?.etag) + '">';
     let view = '<p>' + classroomEscape(session.title) + '</p><a href="?download=export">Export my project</a>';
-    if (writable) view += form + '<label>Build brief<textarea name="brief" maxlength="8000" required>' + classroomEscape(data.brief) +
+    const starters = {
+      "build-an-application-with-muse": "Build an intake tracker. Save each inquiry, assign an owner and next action, and prevent duplicate submissions. Test on a phone and after refresh.",
+      "one-brief-three-models": "Use the sample source below to answer the question. Cite supporting details, flag uncertainty, and list any missing information.\nQuestion: \nSample source: "
+    };
+    if (writable && !data.brief && starters[session.course]) view += '<p>Course starter · edit the brief before saving.</p>';
+    if (writable) view += form + '<label>Build brief<textarea name="brief" maxlength="8000" required>' + classroomEscape(data.brief || starters[session.course]) +
       '</textarea></label><label>Preview, repository and test evidence<textarea name="evidence" maxlength="8000">' + classroomEscape(data.evidence) +
       '</textarea></label><button name="action" value="save">Save project</button></form>';
     else view += '<p>' + classroomEscape(data.brief) + '</p><p>' + classroomEscape(data.evidence) + '</p>';
@@ -53,7 +58,7 @@ async function classroom(req, env, state, user, url) {
       form + '<label>Runner result JSON<textarea name="receipt" required maxlength="50000"></textarea></label><button name="action" value="import">Save runner result</button></form>' +
       form + '<label>Provider<select name="provider">' + classroomProviders.map(p=>'<option>'+p+'</option>').join('') +
       '</select></label><label>Model or tool name<input name="model" required maxlength="100"></label><label>Result<textarea name="result" required maxlength="18000"></textarea></label><button name="action" value="manual">Add manual result</button></form>';
-    if (writable && data.brief) view += '<h2>My connections</h2><p>Personal API account · key stays on your computer. A paired job may return one result for 15 minutes.</p>' +
+    if (writable && data.brief) view += '<h2>My connections</h2><p>Personal API account · key stays on your computer. To manage saved keys, use the runner’s connect, connections and disconnect commands. A paired job may return one result for 15 minutes.</p>' +
       form + '<button name="action" value="connect">Download paired job</button></form>' +
       (data.runnerTicket?.expires > Date.now() ? form + '<button name="action" value="disconnect">Disconnect runner</button></form>' : '');
     if (writable && data.brief && lab) view += form + '<h2>Company-funded lab</h2><p>Send the saved brief above to ' +
