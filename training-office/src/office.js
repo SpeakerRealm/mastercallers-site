@@ -440,6 +440,9 @@ function classroom(s) {
     )
   );
 }
+function classroomLink(e, label) {
+  return '<a class="btn" href="/classroom/' + encodeURIComponent(e.id) + '">' + label + '</a>';
+}
 function rosterItem(e, s) {
   let out =
     "<p>" +
@@ -451,6 +454,7 @@ function rosterItem(e, s) {
     "</p><p>Project: " +
     esc(e.project || "Awaiting submission") +
     "</p>";
+  out += classroomLink(e, "Review shared OPERATE project");
   if (e.status === "enrolled")
     for (const m of s.meetings)
       out += details(
@@ -856,7 +860,7 @@ function learning() {
       const s = obj("sessions", e.session);
       return details(
         s.title + " · " + e.status,
-        "<p>" +
+        classroomLink(e, "Open my OPERATE project") + "<p>" +
           s.meetings.map(when).map(esc).join("<br>") +
           "</p><p>Outcome: " +
           esc(e.outcome) +
