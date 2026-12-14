@@ -166,11 +166,13 @@ def main():
       <h1>What do you want to build or run?</h1>
       <p class="lede">Build a working application, learn to operate a voice system, or lead an AI rollout with your team. Choose a class by what you want to leave with.</p>
       <div class="hero-actions">
-        <a class="action action-dark" href="#catalog">Explore the classes</a>
+        <a class="action action-dark" href="#vacaville">January in Vacaville</a>
+        <a class="action action-ghost" href="#catalog">Full catalog</a>
         <a class="action action-ghost" href="/contact.html?intent=train">Find training for my team</a>
       </div>
       <p class="alt-path"><a href="/diagnostics/index.html">Or take the written diagnostic</a></p>
     </section>
+{(ROOT / 'vacaville.html').read_text()}
     <div class="catalog" id="catalog">
       <div class="cat-nav">
         <label for="cat-select">Category</label>
@@ -188,6 +190,7 @@ def main():
     <script src="/catalog.js"></script>
     <script src="/catalog-ui.js"></script>
     <script src="/training-office-link.js"></script>
+  <script src="/january.js" defer></script>
   </body>
 </html>
 """

@@ -1,0 +1,32 @@
+[
+  {
+    "id":"vacaville-2027-01-13","course":"ai-for-everyday-life","title":"AI for Everyday Life","days":[13,14],"fee":49,
+    "outcome":"Turn a real task into a reusable prompt and check the answer against a source you trust.",
+    "bring":"Bring a phone or laptop and a task you do often. No prior AI experience needed.",
+    "lessons":["Practice asking for a useful answer with a sample document. Learn which details to keep private.","Compare answers, correct an error and save a personal prompt library."]
+  },
+  {
+    "id":"vacaville-2027-01-20","course":"design-your-personal-ai-assistant","title":"Build Your Personal AI Assistant","days":[20,21],"fee":79,
+    "outcome":"Create a weekly briefing assistant that knows when to ask for your approval.",
+    "bring":"Bring three recurring tasks and a laptop. Use sample notes and calendar entries.",
+    "lessons":["Choose a routine, define your preferences and set approval rules.","Build a briefing assistant and test missing dates and conflicting instructions."]
+  },
+  {
+    "id":"vacaville-2027-01-23","course":"build-your-first-business-website","title":"Build Your First Website in a Day","days":[23],"fee":199,
+    "outcome":"Build a one-page website with a working contact action and test it on a phone.",
+    "bring":"Bring a laptop, your idea and any images you have permission to use. Domain registration and hosting are separate.",
+    "lessons":["Morning — identify your audience and draft your page, headline and call to action.","Afternoon — build, test and share a working preview. Take home editable files and a publishing checklist."]
+  },
+  {
+    "id":"vacaville-2027-01-27","course":"muse-101","title":"Muse 101","days":[27,28],"fee":99,
+    "outcome":"Give Muse a clear task, spot a mistake and verify the corrected result.",
+    "bring":"Bring a laptop and one task you can practice safely. No coding experience needed.",
+    "lessons":["Write a short brief and guide Muse through a practice task.","Correct an assumption, resume from a checkpoint and exchange briefs with a partner."]
+  },
+  {
+    "id":"vacaville-2027-01-30","course":"build-an-application-with-muse","title":"Build Your First App Launchathon","days":[30],"fee":249,
+    "outcome":"Build and demonstrate a working app that saves a request and tracks its progress.",
+    "bring":"Complete Muse 101 or bring equivalent experience, a laptop and a one-page project idea.",
+    "lessons":["Morning — define one workflow, build a form and save the first version.","Afternoon — test stored records, duplicate submissions and the phone layout. Give a three-minute demo."]
+  }
+]
