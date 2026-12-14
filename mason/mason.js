@@ -27,49 +27,49 @@
       name: 'mastervoice',
       test: /(mastervoice|voice|phone|call|answering|receptionist)/,
       answer: "Mastervoice is our voice system. It answers your calls, qualifies the caller, and hands the call to a person or a record, so nothing falls on the floor. This page is a small demonstration of the idea: you are talking with a voice front door right now. The real system runs on your phones.",
-      cta: { label: 'Take the Mastervoice diagnostic', href: '/diagnostics/index.html' }
+      cta: { label: 'Take the Mastervoice diagnostic', href: '/diagnostics/' }
     },
     {
       name: 'websites',
       test: /(website|web site|site|webpage|landing page)/,
       answer: "We build websites that are tied to the work behind them. The site is the front of a system, not a brochure. If yours is not capturing leads, or no longer reflects the business, the Websites diagnostic reads your situation and writes you a detailed report in about two minutes.",
-      cta: { label: 'Take the Websites diagnostic', href: '/diagnostics/websites.html' }
+      cta: { label: 'Take the Websites diagnostic', href: '/diagnostics/websites' }
     },
     {
       name: 'custom-applications',
       test: /(app|application|software|tool|platform|dashboard|portal)/,
       answer: "Custom applications take the records, decisions, and handoffs your team already makes and put them in one tool, built around how you actually work. If your operation runs on spreadsheets and group chats, that is usually the conversation.",
-      cta: { label: 'Take the Custom applications diagnostic', href: '/diagnostics/index.html' }
+      cta: { label: 'Take the Custom applications diagnostic', href: '/diagnostics/' }
     },
     {
       name: 'launchathon',
       test: /(launchathon|hackathon)/,
       answer: "Launchathon is our hackathon format. One day. Your team leaves with something working, a real piece of a system and not a demo. It is the fastest way to find out what AI can actually do inside your operation.",
-      cta: { label: 'Take the Hackathons diagnostic', href: '/diagnostics/index.html' }
+      cta: { label: 'Take the Hackathons diagnostic', href: '/diagnostics/' }
     },
     {
       name: 'classes',
       test: /(class|classes|course|courses|teach|teaching|learn|training session)/,
       answer: "Training is the other half of MasterCallers. Classes are ongoing sessions where your team builds and runs with AI, not a slide deck. There are also Launchathon days and written curriculum. Which one fits depends on whether your team needs a rhythm, a push, or something they can keep teaching from after we leave.",
-      cta: { label: 'Take the Classes diagnostic', href: '/diagnostics/index.html' }
+      cta: { label: 'Take the Classes diagnostic', href: '/diagnostics/' }
     },
     {
       name: 'curriculum',
       test: /(curriculum|licens|lesson|program)/,
       answer: "Curriculum is a course written for your organization: your work, your examples, your standards. You teach it, or you license it, so the teaching continues after we are gone.",
-      cta: { label: 'Take the Curriculum diagnostic', href: '/diagnostics/index.html' }
+      cta: { label: 'Take the Curriculum diagnostic', href: '/diagnostics/' }
     },
     {
       name: 'diagnostics',
       test: /(diagnostic|assessment|audit|quiz|questionnaire)/,
       answer: "There are six diagnostics, one for each thing we do. Each takes about two minutes, asks about your situation as it is, and writes you a detailed report on the spot: what we see, what we would do first, and what MasterCallers can do for exactly that. The Websites diagnostic is live now. The other five are on the way.",
-      cta: { label: 'See the diagnostics', href: '/diagnostics/index.html' }
+      cta: { label: 'See the diagnostics', href: '/diagnostics/' }
     },
     {
       name: 'price',
       test: /(price|pricing|cost|how much|expensive|quote|budget)/,
       answer: "There is no rate card, because the work is scoped. What a system costs depends on what it has to do. The honest way in is the diagnostic or a thirty-minute consultation. You get a scoped proposal before you commit to anything. I will not invent a number for you.",
-      cta: { label: 'Start with a diagnostic', href: '/diagnostics/index.html' }
+      cta: { label: 'Start with a diagnostic', href: '/diagnostics/' }
     },
     {
       name: 'platforms',
@@ -126,13 +126,13 @@
   /* Diagnostic routing: what a visitor says about stuck work maps to an
      area; Mason answers with that area and offers the two ways forward. */
   var AREAS = [
-    { intent: 'websites', label: 'Websites diagnostic', href: '/diagnostics/websites.html',
+    { intent: 'websites', label: 'Websites diagnostic', href: '/diagnostics/websites',
       test: /(website|web site|\bsite\b|webpage|online|google|search|traffic|landing|leads?\s+(online|from)|presence)/ },
-    { intent: 'mastervoice', label: 'Mastervoice diagnostic', href: '/diagnostics/index.html',
+    { intent: 'mastervoice', label: 'Mastervoice diagnostic', href: '/diagnostics/',
       test: /(phone|call|calls|answering|voicemail|receptionist|front desk|missed|after hours)/ },
-    { intent: 'custom-applications', label: 'Custom applications diagnostic', href: '/diagnostics/index.html',
+    { intent: 'custom-applications', label: 'Custom applications diagnostic', href: '/diagnostics/',
       test: /(app|software|tool|spreadsheet|excel|records?|process|manual|paperwork|crm|data|handoff|tracking|quotes?|follow.?up|invoice)/ },
-    { intent: 'classes', label: 'Classes diagnostic', href: '/diagnostics/index.html',
+    { intent: 'classes', label: 'Classes diagnostic', href: '/diagnostics/',
       test: /(team|training|teach|staff|employees|skills?|class|course|learn|onboard)/ }
   ];
 
@@ -372,7 +372,7 @@
     addTurn('Mason', LINES.closing);
     showChoices([
       { label: 'Take the ' + area.label, href: area.href },
-      { label: 'Explore the recommended class', href: '/train.html?source=mason#' + courses[area.intent] },
+      { label: 'Explore the recommended class', href: '/train?source=mason#' + courses[area.intent] },
       { label: 'Book a consultation', href: CALENDLY }
     ]);
   }
@@ -405,7 +405,7 @@
       stage = 'open';
       answerIntent(FALLBACK);
       showChoices([
-        { label: 'See the diagnostics', href: '/diagnostics/index.html' },
+        { label: 'See the diagnostics', href: '/diagnostics/' },
         { label: 'Book a consultation', href: CALENDLY }
       ]);
       return;
