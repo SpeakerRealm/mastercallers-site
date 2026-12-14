@@ -421,11 +421,12 @@ test("enrollment, data boundaries, capacity, materials, readiness and classroom 
   assert.equal((await ok("office", "other")).sessions.length, 0);
 });
 
-test("January has one roster for trusted Iconic One and paid MasterCallers seats", async (t) => {
+for (const [session, fee] of [["vacaville-2027-01-13",49], ["applied-ai-studio-cohort-1",699]])
+test("Shared roster and payment isolation for " + session, async (t) => {
   const clock = Date.now();
   t.mock.method(Date, "now", () => Math.min(clock, Date.parse("2026-12-15T12:00Z")));
-  const session = "vacaville-2027-01-13";
-  const setup = {session, capacity:1, location:"Studio", instructor:"teacher@example.test",
+  const meetings = ["01","08","15","22"].map(d => "2027-02-"+d+"T18:00:00-08:00").concat(["2027-03-01T18:00:00-08:00","2027-03-08T18:00:00-08:00"]).join(",");
+  const setup = {session, meetings, capacity:1, location:"Studio", instructor:"teacher@example.test",
     members:"yes", checkout:"https://buy.stripe.com/test_example"};
   assert.equal((await api("january","a",setup))[0],403);
   await ok("january","owner",setup);
@@ -449,18 +450,18 @@ test("January has one roster for trusted Iconic One and paid MasterCallers seats
   const first = await seat("owner");
   assert.equal(first.fee,0);
   assert.equal(first.payment,"complimentary");
-  assert.equal((await api("payment","owner",{enrollment:first.id,payment:"paid",paid:49}))[0],400);
+  assert.equal((await api("payment","owner",{enrollment:first.id,payment:"paid",paid:fee}))[0],400);
   await ok("register","outsider",{session,name:"Visitor",iconic:true,fee:0});
   assert.equal((await seat("outsider")).status,"waitlisted");
   assert.equal((await seat("outsider")).checkout,undefined);
   await ok("cancel","owner",{enrollment:first.id});
   const held = await seat("outsider");
   assert.equal(held.status,"held");
-  assert.equal(held.fee,49);
+  assert.equal(held.fee,fee);
   assert.equal(held.checkout,setup.checkout);
   assert.equal((await catalog())[0].remaining,0);
   assert.ok(!JSON.stringify(await catalog()).includes("stripe"));
-  const payment = {enrollment:held.id,payment:"paid",paid:49};
+  const payment = {enrollment:held.id,payment:"paid",paid:fee};
   assert.equal((await api("payment","outsider",payment))[0],403);
   assert.equal((await api("payment","owner",{...payment,paid:1}))[0],400);
   await ok("payment","owner",payment);
