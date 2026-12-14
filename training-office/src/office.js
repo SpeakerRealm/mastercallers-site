@@ -1015,4 +1015,46 @@ window.addEventListener("hashchange", () => {
     window.scrollTo(0, 0);
   }
 });
-refresh().catch((e) => (el("view").textContent = e.message));
+function openRecovery() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.get("type") !== "recovery") return false;
+  const token = params.get("access_token");
+  history.replaceState(null, "", location.pathname);
+  el("title").textContent = "Set a new password";
+  const view = el("view");
+  if (!token) {
+    view.textContent = "This recovery link is incomplete. Request a fresh email.";
+    return true;
+  }
+  view.innerHTML = '<form><label>New password <input name="password" type="password" autocomplete="new-password" required></label><label>Confirm new password <input name="confirmation" type="password" autocomplete="new-password" required></label><button type="submit">Save password</button><p role="status"></p></form>';
+  const form = view.querySelector("form");
+  const status = form.querySelector('[role="status"]');
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const {password, confirmation} = form.elements;
+    if (password.value !== confirmation.value) {
+      status.textContent = "Enter the same password in both fields.";
+      return;
+    }
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      const response = await fetch("/api/recovery-password", {
+        method: "POST", credentials: "omit", headers: {"Content-Type":"application/json", Authorization:"Bearer " + token},
+        body: JSON.stringify({password:password.value})
+      });
+      if (!response.ok) {
+        status.textContent = response.status === 422 ? "Choose a stronger, different password." : "The change could not be confirmed. Request a fresh recovery email.";
+        return;
+      }
+      form.reset();
+      view.innerHTML = '<p>Password updated.</p><a href="/login">Continue to sign in</a>';
+    } catch {
+      status.textContent = "Connection interrupted. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return true;
+}
+if (!openRecovery()) refresh().catch((e) => (el("view").textContent = e.message));
