@@ -770,6 +770,19 @@ async function handle(req, env, ctx) {
     try {
       const url = new URL(req.url),
         path = url.pathname;
+      if (path === "/api/recovery-password") {
+        requireValue(req.method === "POST" && req.headers.get("Origin") === url.origin, "Invalid request.", 403);
+        const bearer = req.headers.get("Authorization") || "";
+        requireValue(/^Bearer [^ ]+$/.test(bearer), "Recovery session required.", 401);
+        const {password} = await req.json();
+        requireValue(typeof password === "string" && password.length > 0 && password.length <= 4096, "Invalid password.", 422);
+        const result = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
+          method: "PUT", redirect: "error",
+          headers: {Authorization:bearer, apikey:env.SUPABASE_ANON_KEY, "Content-Type":"application/json"},
+          body: JSON.stringify({password})
+        });
+        return new Response(null, {status:result.ok ? 204 : result.status, headers:{"Cache-Control":"no-store"}});
+      }
       if (path === "/api/iconic") return await iconicBridge(req, env);
       if (path === "/health")
         return json({
