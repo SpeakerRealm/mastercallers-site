@@ -270,15 +270,16 @@ function visible(u, state) {
         sessions.some((s) => s.id === e.session && teach(u, s)),
     )
     .map((e) => {
-      const { payer, paid, payment, fee, ...rest } = e;
-      return learner(u, e, state) ? { ...rest, payment, fee, paid } : rest;
+      const { payer, paid, payment, fee, channel, ...rest } = e;
+      return learner(u, e, state) ? { ...rest, payment, fee, paid, channel,
+        checkout:e.status === "held" ? find(state.sessions,e.session).checkout : undefined } : rest;
     });
   return {
     user: u,
     courses: state.courses.filter(
       (c) => c.published || sessions.some((s) => s.course === c.id),
     ),
-    sessions: sessions.map(({ cost, fee, capacity, instructor, ...rest }) =>
+    sessions: sessions.map(({ cost, fee, capacity, instructor, checkout, ...rest }) =>
       u.role === "instructor" ? { ...rest, capacity, instructor } : rest,
     ),
     enrollments,
@@ -319,11 +320,16 @@ function notify(s, to, subject, body) {
 function rebalance(s, session) {
   const queue = s.enrollments.filter((e) => e.session === session.id);
   let open =
-    session.capacity - queue.filter((e) => e.status === "enrolled").length;
+    session.capacity - queue.filter((e) => ["enrolled","held"].includes(e.status)).length;
   for (const e of queue.filter((e) => e.status === "waitlisted")) {
-    if (open-- <= 0) break;
+    if (open-- <= 0 || (session.january && Date.parse(session.meetings[0]) <= Date.now())) break;
+    if (e.channel === "community" && e.payment !== "paid") {
+      e.status = "held";
+      notify(s, find(s.people, e.person).email, "MasterCallers · Payment required", session.title + " · Open My learning to pay. Staff will confirm your seat after verifying payment.");
+      continue;
+    }
     e.status = "enrolled";
-    notify(s, find(s.people, e.person).email, "Seat confirmed", session.title);
+    notify(s, find(s.people, e.person).email, e.channel === "iconic" ? "Becoming Iconic · Complimentary seat confirmed" : "Seat confirmed", session.title);
   }
 }
 function awaitMatch(s, e, p, session) {
@@ -382,6 +388,9 @@ function mutate(s, u, action, b) {
         session.meetings.some((m) => Date.parse(m) > Date.now()),
       "Class registration is closed.",
     );
+    if (session.january)
+      requireValue(Date.parse(session.meetings[0]) > Date.now() &&
+        (u.iconic ? session.members : session.checkout), "Registration unavailable.", 409);
     const existing = s.people.find((p) => p.email === u.email);
     const p = person(s, {
       email: u.email,
@@ -391,7 +400,11 @@ function mutate(s, u, action, b) {
     let e = s.enrollments.find(
       (e) => e.person === p.id && e.session === session.id,
     );
-    if (e && e.status !== "cancelled") return;
+    if (e && e.status !== "cancelled") {
+      requireValue(!session.january || (e.channel === "iconic") === !!u.iconic, "Already registered through the other portal.", 409);
+      return;
+    }
+    if (session.january && e) requireValue(false, "Contact staff about rebooking this seat.", 409);
     if (!e) {
       e = {
         id: id(),
@@ -409,8 +422,10 @@ function mutate(s, u, action, b) {
       };
       s.enrollments.push(e);
     }
+    if (session.january) Object.assign(e, u.iconic ?
+      {channel:"iconic", fee:0, payment:"complimentary", payer:""} : {channel:"community"});
     e.status = "waitlisted";
-    awaitMatch(s, e, p, session);
+    if (!u.iconic) awaitMatch(s, e, p, session);
     rebalance(s, session);
     if (e.status === "waitlisted")
       notify(s, p.email, "Waitlist confirmation", session.title);
@@ -461,6 +476,8 @@ function mutate(s, u, action, b) {
   }
   requireValue(u.role === "admin", "Administrator required.", 403);
   switch (action) {
+    case "january":
+      return configureJanuary(s, u, b);
     case "role": {
       const address = validEmail(b.email),
         role = choice(b.role, ["instructor", "student", "admin"]);
@@ -571,6 +588,7 @@ function mutate(s, u, action, b) {
     case "enroll": {
       const session = find(s.sessions, b.session),
         l = b.lead ? find(s.leads, b.lead) : null;
+      requireValue(!session.january, "Use the member or community portal for January.");
       if (l)
         requireValue(
           l.course === session.course,
@@ -617,7 +635,7 @@ function mutate(s, u, action, b) {
         target = find(s.sessions, b.session),
         old = find(s.sessions, e.session);
       requireValue(
-        target.course === old.course && target.id !== old.id,
+        !target.january && !old.january && target.course === old.course && target.id !== old.id,
         "Choose another class for this course.",
       );
       requireValue(
@@ -661,6 +679,12 @@ function mutate(s, u, action, b) {
     }
     case "payment": {
       const e = find(s.enrollments, b.enrollment);
+      if (e.channel) {
+        requireValue(e.channel === "community" && e.status === "held" &&
+          b.payment === "paid" && amount(b.paid) === e.fee, "Verify full tuition for a held community seat.");
+        e.status = "enrolled";
+        notify(s, find(s.people,e.person).email, "MasterCallers · Paid seat confirmed", find(s.sessions,e.session).title);
+      }
       e.payment = choice(b.payment, [
         "unpaid",
         "invoiced",
@@ -746,6 +770,7 @@ async function handle(req, env, ctx) {
     try {
       const url = new URL(req.url),
         path = url.pathname;
+      if (path === "/api/iconic") return await iconicBridge(req, env);
       if (path === "/health")
         return json({
           service: "MasterCallers Training Office",
@@ -848,11 +873,9 @@ async function handle(req, env, ctx) {
                 s.meetings.some((m) => Date.parse(m) > Date.now()) &&
                 state.courses.some((c) => c.id === s.course && c.published),
             )
-            .map(({ id, course, title, meetings }) => ({
-              id,
-              course,
-              title,
-              meetings,
+            .map(row => ({
+              id:row.id, course:row.course, title:row.title, meetings:row.meetings,
+              ...januaryStatus(state, row, env),
             })),
         });
       if (path === "/api/office" && req.method === "GET") {

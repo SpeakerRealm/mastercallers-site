@@ -420,3 +420,51 @@ test("enrollment, data boundaries, capacity, materials, readiness and classroom 
   assert.equal((await ok("office", "b")).enrollments[0].status, "enrolled");
   assert.equal((await ok("office", "other")).sessions.length, 0);
 });
+
+test("January has one roster for trusted Iconic One and paid MasterCallers seats", async (t) => {
+  const clock = Date.now();
+  t.mock.method(Date, "now", () => Math.min(clock, Date.parse("2026-12-15T12:00Z")));
+  const session = "vacaville-2027-01-13";
+  const setup = {session, capacity:1, location:"Studio", instructor:"teacher@example.test",
+    members:"yes", checkout:"https://buy.stripe.com/test_example"};
+  assert.equal((await api("january","a",setup))[0],403);
+  await ok("january","owner",setup);
+  await ok("january","owner",setup);
+  const catalog = async () => (await ok("catalog")).sessions.filter(x=>x.id===session);
+  assert.equal((await catalog()).length,1);
+  assert.equal((await catalog())[0].memberOpen,false);
+  assert.equal((await api("iconic","a",{session}))[0],403);
+  env.ICONIC_BRIDGE_KEY = "x".repeat(36);
+  const member = async () => {
+    const res = await worker.fetch(new Request(origin+"/api/iconic", {method:"POST",
+      headers:{Authorization:"Bearer "+env.ICONIC_BRIDGE_KEY},
+      body:JSON.stringify({name:"Test", email:"member@example.test",session})}), env);
+    assert.equal(res.status,200);
+    return (await res.json()).classes.find(c=>c.id===session);
+  };
+  const seat = async user => (await ok("office",user)).enrollments.find(e=>e.session===session);
+  assert.equal((await catalog())[0].memberOpen,true);
+  await Promise.all([member(),member()]);
+  assert.equal((await member()).status,"enrolled");
+  const first = await seat("owner");
+  assert.equal(first.fee,0);
+  assert.equal(first.payment,"complimentary");
+  assert.equal((await api("payment","owner",{enrollment:first.id,payment:"paid",paid:49}))[0],400);
+  await ok("register","outsider",{session,name:"Visitor",iconic:true,fee:0});
+  assert.equal((await seat("outsider")).status,"waitlisted");
+  assert.equal((await seat("outsider")).checkout,undefined);
+  await ok("cancel","owner",{enrollment:first.id});
+  const held = await seat("outsider");
+  assert.equal(held.status,"held");
+  assert.equal(held.fee,49);
+  assert.equal(held.checkout,setup.checkout);
+  assert.equal((await catalog())[0].remaining,0);
+  assert.ok(!JSON.stringify(await catalog()).includes("stripe"));
+  const payment = {enrollment:held.id,payment:"paid",paid:49};
+  assert.equal((await api("payment","outsider",payment))[0],403);
+  assert.equal((await api("payment","owner",{...payment,paid:1}))[0],400);
+  await ok("payment","owner",payment);
+  assert.equal((await seat("outsider")).status,"enrolled");
+  assert.equal((await seat("outsider")).checkout,undefined);
+  delete env.ICONIC_BRIDGE_KEY;
+});

@@ -39,7 +39,7 @@ const options = (items, val = "") =>
     .join("");
 const courseOptions = () => db.courses.map((c) => [c.id, c.title]);
 const sessionOptions = () =>
-  db.sessions.map((s) => [s.id, s.title + " · " + when(s.meetings[0])]);
+  db.sessions.map((s) => [s.id, s.title + (s.paidOpen ? " · " + money(s.fee) : "") + " · " + when(s.meetings[0])]);
 function field(
   name,
   label,
@@ -322,13 +322,28 @@ function materials() {
     )
   );
 }
+function januaryAdmin() {
+  const days = [13,20,23,27,30];
+  return details("January 2027 · Vacaville", days.map((day,i) => {
+    const id = "vacaville-2027-01-" + day;
+    const row = db.sessions.find(s => s.id === id);
+    const name = ["AI for Everyday Life","Personal AI Assistant","Website in a Day","Muse 101","App Launchathon"][i];
+    return details("Jan " + day + " · " + name, form("january",
+      hidden("session", id) +
+      (row ? "<p>Capacity " + row.capacity + " · " + esc(row.location) + "</p>" :
+      field("location","Room") + field("capacity","Seats","number") + field("instructor","Instructor email","email")) +
+      pick("members","Member registration", [["no","Closed"],["yes","Open"]],row?.members ? "yes":"no") +
+      field("checkout","MasterCallers Stripe link (blank closes paid registration)","url",row?.checkout || "",null,false),
+      "Save registration settings"));
+  }).join(""));
+}
 function classes() {
   const target = location.hash.split("/")[1];
   if (target && obj("sessions", target).id)
     return classroom(obj("sessions", target));
   const add =
     db.user.role === "admin"
-      ? details(
+      ? januaryAdmin() + details(
           "Schedule a class",
           form(
             "session",
@@ -441,6 +456,7 @@ function classroom(s) {
   );
 }
 function classroomLink(e, label) {
+  if (obj("sessions",e.session).january && e.status !== "enrolled") return "";
   return '<a class="btn" href="/classroom/' + encodeURIComponent(e.id) + '">' + label + '</a>';
 }
 function rosterItem(e, s) {
@@ -543,7 +559,7 @@ function people() {
 }
 function interest() {
   const selected = location.hash.split("/")[1] || new URLSearchParams(location.search).get("course");
-  const active = available.filter((s) => (!selected || selected === s.course) &&
+  const active = available.filter((s) => s.paidOpen !== false && (!selected || selected === s.course) &&
     s.meetings.some((m) => Date.parse(m) > Date.now()),
   );
   const registered =
@@ -555,7 +571,7 @@ function interest() {
             pick(
               "session",
               "Scheduled class",
-              active.map((s) => [s.id, s.title + " · " + when(s.meetings[0])]),
+              active.map((s) => [s.id, s.title + (s.paidOpen ? " · " + money(s.fee) : "") + " · " + when(s.meetings[0])]),
             ) +
               field("name", "Full name") +
               field("organization", "Organization", "text", "", null, false),
@@ -860,6 +876,7 @@ function learning() {
       const s = obj("sessions", e.session);
       return details(
         s.title + " · " + e.status,
+        (e.status === "held" ? (e.checkout ? '<p><a class="btn" href="' + esc(e.checkout) + '?client_reference_id=' + encodeURIComponent(e.id) + '">Pay ' + money(e.fee) + ' through MasterCallers</a> Staff will confirm your seat after verifying payment.</p>' : "<p>Contact MasterCallers to complete payment.</p>") : "") +
         classroomLink(e, "Open my OPERATE project") + "<p>" +
           s.meetings.map(when).map(esc).join("<br>") +
           "</p><p>Outcome: " +
@@ -953,6 +970,7 @@ document.addEventListener("submit", async (ev) => {
     });
     const result = await r.json();
     if (!r.ok) throw Error(result.error);
+    if (action === "register" && db.user.role === "student") location.hash = "My%20learning";
     await refresh();
     el("notice").textContent =
       action === "interest" ? "Your training inquiry was saved." : "Saved.";

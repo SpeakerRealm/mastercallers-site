@@ -22,6 +22,7 @@ async function classroom(req, env, state, user, url) {
   const e = find(state.enrollments, eid);
   const own = learner(user, e, state);
   const session = find(state.sessions, e.session);
+  requireValue(!session.january || e.status === "enrolled", "Confirmed seat required.", 403);
   requireValue(own || teach(user, session), "Access denied.", 403);
   const owner = find(state.people, e.person);
   const key = "operate/classroom/v1/" + encodeURIComponent(e.id) + "/" + encodeURIComponent(owner.id);
@@ -49,6 +50,11 @@ async function classroom(req, env, state, user, url) {
       "build-an-application-with-muse": "Build an intake tracker. Save each inquiry, assign an owner and next action, and prevent duplicate submissions. Test on a phone and after refresh.",
       "one-brief-three-models": "Use the sample source below to answer the question. Cite supporting details, flag uncertainty, and list any missing information.\nQuestion: \nSample source: "
     };
+    if (writable && session.january) {
+      const item = find(JANUARY,session.id);
+      starters[session.course] = item.outcome + " " + item.lessons.join(" ");
+      view += '<p><a href="https://operatemagazine.com/classes/#' + item.id + '">Read the OPERATE assignment</a> · <a href="https://operateworkspace.com/?lab=' + item.id + '#workspace">Start in Workspace</a></p><p>Return here to save your evidence and share a snapshot with your instructor.</p>';
+    }
     if (writable && !data.brief && starters[session.course]) view += '<p>Course starter · edit the brief before saving.</p>';
     if (writable) view += form + '<label>Build brief<textarea name="brief" maxlength="8000" required>' + classroomEscape(data.brief || starters[session.course]) +
       '</textarea></label><label>Preview, repository and test evidence<textarea name="evidence" maxlength="8000">' + classroomEscape(data.evidence) +
