@@ -323,13 +323,14 @@ function materials() {
   );
 }
 function januaryAdmin() {
-  const days = [13,20,23,27,30];
-  return details("January 2027 · Vacaville", days.map((day,i) => {
-    const id = "vacaville-2027-01-" + day;
+  const days = [13,20,23,27,30,null];
+  return details("Workshop and cohort registration", days.map((day,i) => {
+    const id = day ? "vacaville-2027-01-" + day : "applied-ai-studio-cohort-1";
     const row = db.sessions.find(s => s.id === id);
     const name = ["AI for Everyday Life","Personal AI Assistant","Website in a Day","Muse 101","App Launchathon"][i];
-    return details("Jan " + day + " · " + name, form("january",
+    return details(day ? "Jan " + day + " · " + name : "Applied AI Studio · first cohort · $699", form("january",
       hidden("session", id) +
+      (!day && !row ? field("meetings","Meeting starts, comma-separated ISO timestamps with UTC offsets") : "") +
       (row ? "<p>Capacity " + row.capacity + " · " + esc(row.location) + "</p>" :
       field("location","Room") + field("capacity","Seats","number") + field("instructor","Instructor email","email")) +
       pick("members","Member registration", [["no","Closed"],["yes","Open"]],row?.members ? "yes":"no") +
