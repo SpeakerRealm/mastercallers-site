@@ -323,6 +323,15 @@ function materials() {
   );
 }
 function januaryAdmin() {
+  const studioMeetings = "2027-02-03T18:00:00-08:00,2027-02-04T18:00:00-08:00,2027-02-10T18:00:00-08:00,2027-02-11T18:00:00-08:00,2027-02-17T18:00:00-08:00,2027-02-18T18:00:00-08:00,2027-02-24T18:00:00-08:00,2027-02-25T18:00:00-08:00,2027-03-03T18:00:00-08:00,2027-03-04T18:00:00-08:00,2027-03-10T18:00:00-08:00,2027-03-11T18:00:00-08:00";
+  const classLinks = {
+    "vacaville-2027-01-13": "https://buy.stripe.com/dRm6oGdpB0sm3wc5rR5ZC12",
+    "vacaville-2027-01-20": "https://buy.stripe.com/dRmdR899lejc7Ms7zZ5ZC18",
+    "vacaville-2027-01-23": "https://buy.stripe.com/5kQ4gy0CPfng3wc5rR5ZC15",
+    "vacaville-2027-01-27": "https://buy.stripe.com/7sYeVc1GTfngd6M5rR5ZC17",
+    "vacaville-2027-01-30": "https://buy.stripe.com/7sY8wO5X9grk0k08E35ZC16",
+    "applied-ai-studio-cohort-1": "https://buy.stripe.com/3cIdR8gBN2Au2s87zZ5ZC0G"
+};
   const days = [13,20,23,27,30,null];
   return details("Workshop and cohort registration", days.map((day,i) => {
     const id = day ? "vacaville-2027-01-" + day : "applied-ai-studio-cohort-1";
@@ -330,11 +339,11 @@ function januaryAdmin() {
     const name = ["AI for Everyday Life","Personal AI Assistant","Website in a Day","Muse 101","App Launchathon"][i];
     return details(day ? "Jan " + day + " · " + name : "Applied AI Studio · first cohort · $699", form("january",
       hidden("session", id) +
-      (!day && !row ? field("meetings","Meeting starts, comma-separated ISO timestamps with UTC offsets") : "") +
+      (!day && !row ? field("meetings","Meeting starts, comma-separated ISO timestamps with UTC offsets","text",studioMeetings) : "") +
       (row ? "<p>Capacity " + row.capacity + " · " + esc(row.location) + "</p>" :
-      field("location","Room") + field("capacity","Seats","number") + field("instructor","Instructor email","email")) +
+      field("location","Room","text",day ? "" : "Vacaville, CA") + field("capacity","Seats","number",day ? "" : 12) + field("instructor","Instructor email","email")) +
       pick("members","Member registration", [["no","Closed"],["yes","Open"]],row?.members ? "yes":"no") +
-      field("checkout","MasterCallers Stripe link (blank closes paid registration)","url",row?.checkout || "",null,false),
+      field("checkout","MasterCallers Stripe link (blank closes paid registration)","url",row ? row.checkout : classLinks[id],null,false),
       "Save registration settings"));
   }).join(""));
 }
