@@ -3,7 +3,7 @@
     "id":"vacaville-2027-01-13","course":"ai-for-everyday-life","title":"AI for Everyday Life","days":[13,14],"fee":49,
     "outcome":"Turn a real task into a reusable prompt and check the answer against a source you trust.",
     "bring":"Bring a phone or laptop and a task you do often. No prior AI experience needed.",
-    "lessons":["Practice asking for a useful answer with a sample document. Learn which details to keep private.","Compare answers, correct an error and save a personal prompt library."]
+    "lessons":["Practice asking for a useful answer with a sample document. Learn which details to keep private.","Compare answers, direct Muse, correct an error and save a personal prompt library."]
   },
   {
     "id":"vacaville-2027-01-20","course":"design-your-personal-ai-assistant","title":"Build Your Personal AI Assistant","days":[20,21],"fee":79,
