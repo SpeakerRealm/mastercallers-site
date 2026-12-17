@@ -39,7 +39,7 @@ const options = (items, val = "") =>
     .join("");
 const courseOptions = () => db.courses.map((c) => [c.id, c.title]);
 const sessionOptions = () =>
-  db.sessions.map((s) => [s.id, s.title + " · " + when(s.meetings[0])]);
+  db.sessions.map((s) => [s.id, s.title + (s.paidOpen ? " · " + money(s.fee) : "") + " · " + when(s.meetings[0])]);
 function field(
   name,
   label,
@@ -322,13 +322,38 @@ function materials() {
     )
   );
 }
+function januaryAdmin() {
+  const studioMeetings = "2027-02-03T18:00:00-08:00,2027-02-04T18:00:00-08:00,2027-02-10T18:00:00-08:00,2027-02-11T18:00:00-08:00,2027-02-17T18:00:00-08:00,2027-02-18T18:00:00-08:00,2027-02-24T18:00:00-08:00,2027-02-25T18:00:00-08:00,2027-03-03T18:00:00-08:00,2027-03-04T18:00:00-08:00,2027-03-10T18:00:00-08:00,2027-03-11T18:00:00-08:00";
+  const classLinks = {
+    "vacaville-2027-01-13": "https://buy.stripe.com/dRm6oGdpB0sm3wc5rR5ZC12",
+    "vacaville-2027-01-20": "https://buy.stripe.com/dRmdR899lejc7Ms7zZ5ZC18",
+    "vacaville-2027-01-23": "https://buy.stripe.com/5kQ4gy0CPfng3wc5rR5ZC15",
+    "vacaville-2027-01-27": "https://buy.stripe.com/7sYeVc1GTfngd6M5rR5ZC17",
+    "vacaville-2027-01-30": "https://buy.stripe.com/7sY8wO5X9grk0k08E35ZC16",
+    "applied-ai-studio-cohort-1": "https://buy.stripe.com/3cIdR8gBN2Au2s87zZ5ZC0G"
+};
+  const days = [13,20,23,27,30,null];
+  return details("Workshop and cohort registration", days.map((day,i) => {
+    const id = day ? "vacaville-2027-01-" + day : "applied-ai-studio-cohort-1";
+    const row = db.sessions.find(s => s.id === id);
+    const name = ["AI for Everyday Life","Personal AI Assistant","Website in a Day","Muse 101","App Launchathon"][i];
+    return details(day ? "Jan " + day + " · " + name : "Applied AI Studio · first cohort · $699", form("january",
+      hidden("session", id) +
+      (!day && !row ? field("meetings","Meeting starts, comma-separated ISO timestamps with UTC offsets","text",studioMeetings) : "") +
+      (row ? "<p>Capacity " + row.capacity + " · " + esc(row.location) + "</p>" :
+      field("location","Room","text",day ? "" : "Vacaville, CA") + field("capacity","Seats","number",day ? "" : 12) + field("instructor","Instructor email","email")) +
+      pick("members","Member registration", [["no","Closed"],["yes","Open"]],row?.members ? "yes":"no") +
+      field("checkout","MasterCallers Stripe link (blank closes paid registration)","url",row ? row.checkout : classLinks[id],null,false),
+      "Save registration settings"));
+  }).join(""));
+}
 function classes() {
   const target = location.hash.split("/")[1];
   if (target && obj("sessions", target).id)
     return classroom(obj("sessions", target));
   const add =
     db.user.role === "admin"
-      ? details(
+      ? januaryAdmin() + details(
           "Schedule a class",
           form(
             "session",
@@ -441,6 +466,7 @@ function classroom(s) {
   );
 }
 function classroomLink(e, label) {
+  if (obj("sessions",e.session).january && e.status !== "enrolled") return "";
   return '<a class="btn" href="/classroom/' + encodeURIComponent(e.id) + '">' + label + '</a>';
 }
 function rosterItem(e, s) {
@@ -543,7 +569,7 @@ function people() {
 }
 function interest() {
   const selected = location.hash.split("/")[1] || new URLSearchParams(location.search).get("course");
-  const active = available.filter((s) => (!selected || selected === s.course) &&
+  const active = available.filter((s) => s.paidOpen !== false && (!selected || selected === s.course) &&
     s.meetings.some((m) => Date.parse(m) > Date.now()),
   );
   const registered =
@@ -555,7 +581,7 @@ function interest() {
             pick(
               "session",
               "Scheduled class",
-              active.map((s) => [s.id, s.title + " · " + when(s.meetings[0])]),
+              active.map((s) => [s.id, s.title + (s.paidOpen ? " · " + money(s.fee) : "") + " · " + when(s.meetings[0])]),
             ) +
               field("name", "Full name") +
               field("organization", "Organization", "text", "", null, false),
@@ -860,6 +886,7 @@ function learning() {
       const s = obj("sessions", e.session);
       return details(
         s.title + " · " + e.status,
+        (e.status === "held" ? (e.checkout ? '<p><a class="btn" href="' + esc(e.checkout) + '?client_reference_id=' + encodeURIComponent(e.id) + '">Pay ' + money(e.fee) + ' through MasterCallers</a> Staff will confirm your seat after verifying payment.</p>' : "<p>Contact MasterCallers to complete payment.</p>") : "") +
         classroomLink(e, "Open my OPERATE project") + "<p>" +
           s.meetings.map(when).map(esc).join("<br>") +
           "</p><p>Outcome: " +
@@ -953,6 +980,7 @@ document.addEventListener("submit", async (ev) => {
     });
     const result = await r.json();
     if (!r.ok) throw Error(result.error);
+    if (action === "register" && db.user.role === "student") location.hash = "My%20learning";
     await refresh();
     el("notice").textContent =
       action === "interest" ? "Your training inquiry was saved." : "Saved.";
@@ -987,4 +1015,46 @@ window.addEventListener("hashchange", () => {
     window.scrollTo(0, 0);
   }
 });
-refresh().catch((e) => (el("view").textContent = e.message));
+function openRecovery() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.get("type") !== "recovery") return false;
+  const token = params.get("access_token");
+  history.replaceState(null, "", location.pathname);
+  el("title").textContent = "Set a new password";
+  const view = el("view");
+  if (!token) {
+    view.textContent = "This recovery link is incomplete. Request a fresh email.";
+    return true;
+  }
+  view.innerHTML = '<form><label>New password <input name="password" type="password" autocomplete="new-password" required></label><label>Confirm new password <input name="confirmation" type="password" autocomplete="new-password" required></label><button type="submit">Save password</button><p role="status"></p></form>';
+  const form = view.querySelector("form");
+  const status = form.querySelector('[role="status"]');
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const {password, confirmation} = form.elements;
+    if (password.value !== confirmation.value) {
+      status.textContent = "Enter the same password in both fields.";
+      return;
+    }
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      const response = await fetch("/api/recovery-password", {
+        method: "POST", credentials: "omit", headers: {"Content-Type":"application/json", Authorization:"Bearer " + token},
+        body: JSON.stringify({password:password.value})
+      });
+      if (!response.ok) {
+        status.textContent = response.status === 422 ? "Choose a stronger, different password." : "The change could not be confirmed. Request a fresh recovery email.";
+        return;
+      }
+      form.reset();
+      view.innerHTML = '<p>Password updated.</p><a href="/login">Continue to sign in</a>';
+    } catch {
+      status.textContent = "Connection interrupted. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return true;
+}
+if (!openRecovery()) refresh().catch((e) => (el("view").textContent = e.message));

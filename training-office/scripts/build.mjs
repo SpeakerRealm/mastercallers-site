@@ -20,6 +20,7 @@ for (const [key, path] of Object.entries({
   JS: "src/office.js",
   CSS: "src/office.css",
   HTML: "src/index.html",
+  JANUARY: "../vacaville.json",
   CATALOG: "../catalog.json",
 })) {
   const value = await contents(path);
@@ -27,12 +28,12 @@ for (const [key, path] of Object.entries({
     "const " +
     key +
     " = " +
-    JSON.stringify(key === "CATALOG" ? JSON.parse(value) : value) +
+    JSON.stringify(["JANUARY", "CATALOG"].includes(key) ? JSON.parse(value) : value) +
     ";\n";
 }
 await writeFile(
   "dist/server/index.js",
-  source + (await contents("src/device-ticket.js")) + "\n" + (await contents("src/sponsored.js")) + "\n" + (await contents("src/classroom.js")) + "\n" + (await contents("src/server.js")),
+  source + (await contents("src/january.js")) + "\n" + (await contents("src/device-ticket.js")) + "\n" + (await contents("src/sponsored.js")) + "\n" + (await contents("src/classroom.js")) + "\n" + (await contents("src/server.js")),
 );
 await writeFile(
   "dist/wrangler.toml",

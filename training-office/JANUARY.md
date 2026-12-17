@@ -1,0 +1,10 @@
+# January 2027 · Vacaville
+
+One meeting series per ID in ../vacaville.json. Both enrollment paths use the existing R2 conditional update. Keep the same IDs in the two calendars and OPERATE files/front-doors/vacaville.json.
+
+1. Reconcile the deployed office's class-code and complimentary registration features with this source before release. Retain the live materials pack, Supabase configuration, authentication, R2 binding and routes. Confirm any alternate enrollment endpoint rejects January sessions.
+2. Build both OPERATE sites with the Issue 01 integration. Verify /classes/ on the magazine and ?lab=vacaville-2027-01-13#workspace on Workspace. The classroom links use only public class IDs. Students choose what project evidence they submit.
+3. Configure ICONIC_BRIDGE_KEY with the same high-entropy secret (at least 32 characters) in the Worker and Iconic One Edge Function settings. Configure ICONIC_ORG_ID in Supabase. Deploy iconic-classes and the Iconic One event component. Test an active member and a pending account before opening member access.
+4. Under Classes → January 2027 enter the room, instructor sign-in email and actual seat capacity per course. These are fixed after creation. Use an instructor account with the existing instructor role. Leave the member switch closed and the payment link empty until tested.
+5. For community enrollment use a dedicated MasterCallers Stripe payment link per class. Verify the amount and quantity of one before opening. Held seats count against capacity until staff release them. Match the Stripe client_reference_id, email and full amount before marking paid in Payments. Never confirm based on the browser redirect. Cancel abandoned holds manually. Closing registration hides the link in the portal. Deactivate the external link in Stripe too. Refunds require separate reconciliation with the payment processor.
+6. Check the portal message and waitlist order after a test cancellation. Verify the public catalog has no learner data. Confirm both calendars show the same remaining count and fall back to inquiry links when registration closes. Portal messages are not automatic email receipts.
