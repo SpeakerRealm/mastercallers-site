@@ -157,6 +157,7 @@ def main():
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/catalog.css">
+    <link rel="stylesheet" href="/norcal.css">
   </head>
   <body class="catalog-page">
     <a class="skip" href="#catalog">Skip to classes</a>
@@ -172,6 +173,7 @@ def main():
       </div>
       <p class="alt-path"><a href="/diagnostics/index.html">Or take the written diagnostic</a></p>
     </section>
+{(ROOT / 'partials/norcal-training.html').read_text()}
 {(ROOT / 'vacaville.html').read_text()}
     <div class="catalog" id="catalog">
       <div class="cat-nav">
@@ -187,6 +189,7 @@ def main():
         {''.join(panels)}
       </div>
     </div>
+{(ROOT / 'partials/norcal-footer.html').read_text()}
     <script src="/catalog.js"></script>
     <script src="/catalog-ui.js"></script>
     <script src="/training-office-link.js"></script>
