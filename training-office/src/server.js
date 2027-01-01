@@ -317,6 +317,9 @@ function notify(s, to, subject, body) {
   });
 }
 function rebalance(s, session) {
+  // Paid sessions change seats only through verified payment, verified
+  // complimentary eligibility or an administrator's payment reconciliation.
+  if (session.checkout) return;
   const queue = s.enrollments.filter((e) => e.session === session.id);
   let open =
     session.capacity - queue.filter((e) => e.status === "enrolled").length;
@@ -338,7 +341,9 @@ function awaitMatch(s, e, p, session) {
     l.stage = "enrolled";
   }
 }
+const INTERNAL = ["hold", "holdAttach", "holdRelease", "stripeEvent", "complimentary"];
 function mutate(s, u, action, b) {
+  if (INTERNAL.includes(action)) return checkoutMutate(s, u, action, b);
   if (action === "interest") {
     requireValue(b.consent === "yes", "Confirm permission to contact you.");
     const c = find(s.courses, b.course);
@@ -382,6 +387,7 @@ function mutate(s, u, action, b) {
         session.meetings.some((m) => Date.parse(m) > Date.now()),
       "Class registration is closed.",
     );
+    requireValue(!session.checkout, "Register for this class through secure checkout.", 409);
     const existing = s.people.find((p) => p.email === u.email);
     const p = person(s, {
       email: u.email,
@@ -670,6 +676,24 @@ function mutate(s, u, action, b) {
         "refunded",
       ]);
       e.paid = amount(b.paid);
+      const ps = find(s.sessions, e.session);
+      if (
+        ps.checkout && e.status === "waitlisted" &&
+        ["paid", "sponsored", "complimentary"].includes(e.payment) &&
+        unitsUsed(s, ps) + (e.units || 1) <= ps.capacity
+      ) {
+        e.status = "enrolled";
+        notify(s, find(s.people, e.person).email, "Seat confirmed", ps.title);
+      }
+      break;
+    }
+    case "importSession":
+      importSession(s, b);
+      break;
+    case "openSession": {
+      const ps = find(s.sessions, b.session);
+      requireValue(ps.checkout, "This class has no checkout configuration.");
+      ps.checkout.open = b.open === true;
       break;
     }
     case "mailStatus": {
@@ -693,10 +717,11 @@ function mutate(s, u, action, b) {
 }
 async function load(env) {
   const obj = await env.BUCKET.get(stateKey);
-  if (!obj) return { state: initial() };
+  if (!obj) return { state: ensureLedger(initial()) };
   const state = await obj.json();
   const ids = new Set(state.materials.map((m) => m.id));
   for (const m of seedMaterials()) if (!ids.has(m.id)) state.materials.push(m);
+  ensureLedger(state);
   return { state, etag: obj.etag };
 }
 async function change(env, u, action, b) {
@@ -839,6 +864,8 @@ async function handle(req, env, ctx) {
         }
         return redirect(admin ? "/#Today" : u.role === "student" ? "/#My%20learning" : "/");
       }
+      const paid = await checkoutRoute(req, env, url, u);
+      if (paid) return paid;
       if (path === "/api/catalog" && req.method === "GET")
         return publicCatalog({
           courses: state.courses.filter((c) => c.published),
@@ -848,12 +875,7 @@ async function handle(req, env, ctx) {
                 s.meetings.some((m) => Date.parse(m) > Date.now()) &&
                 state.courses.some((c) => c.id === s.course && c.published),
             )
-            .map(({ id, course, title, meetings }) => ({
-              id,
-              course,
-              title,
-              meetings,
-            })),
+            .map((x) => publicSession(env, state, x)),
         });
       if (path === "/api/office" && req.method === "GET") {
         requireValue(u, "Sign in required.", 401);
@@ -928,7 +950,7 @@ async function handle(req, env, ctx) {
         403,
       );
       const action = path.slice(5);
-      requireValue(action !== "mailStatus", "Unknown operation.", 404);
+      requireValue(action !== "mailStatus" && !INTERNAL.includes(action), "Unknown operation.", 404);
       if (action === "mail") {
         requireValue(u?.role === "admin", "Administrator required.", 403);
         requireValue(

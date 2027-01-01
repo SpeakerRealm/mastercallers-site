@@ -1,0 +1,362 @@
+[
+  {
+    "id": "vacaville-2027-01-13",
+    "course": "ai-for-everyday-life",
+    "title": "AI for Everyday Life",
+    "meetings": [
+      "2027-01-14T02:00:00.000Z",
+      "2027-01-15T02:00:00.000Z"
+    ],
+    "capacity": 1000,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "person",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Wed + Thu · 6–8 PM PT",
+      "complimentary": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Per person",
+          "amount": 4900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1UmdsYAWpG2XvToSSMxBqNnT"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
+      "Stripe price ID for \"Per person\" ($49) not verified; confirm the Price behind https://buy.stripe.com/dRm6oGdpB0sm3wc5rR5ZC12 is active and matches",
+      "course record missing in Training Office catalog.json; add before import",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-01-20",
+    "course": "design-your-personal-ai-assistant",
+    "title": "Build Your Personal AI Assistant",
+    "meetings": [
+      "2027-01-21T02:00:00.000Z",
+      "2027-01-22T02:00:00.000Z"
+    ],
+    "capacity": 1000,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "person",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Wed + Thu · 6–8 PM PT",
+      "complimentary": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Per person",
+          "amount": 7900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1UmdtFAWpG2XvToSO9dEjN7Z"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
+      "Stripe price ID for \"Per person\" ($79) not verified; confirm the Price behind https://buy.stripe.com/dRmdR899lejc7Ms7zZ5ZC18 is active and matches",
+      "stale catalog course price $149; session checkout price $79 governs and the catalog card must be corrected",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-01-23",
+    "course": "build-your-first-business-website",
+    "title": "Build Your First Website in a Day",
+    "meetings": [
+      "2027-01-23T17:00:00.000Z"
+    ],
+    "capacity": 1000,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "person",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Sat · 9 AM–3 PM PT",
+      "complimentary": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Per person",
+          "amount": 19900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1Umdt7AWpG2XvToScobVce4n"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
+      "Stripe price ID for \"Per person\" ($199) not verified; confirm the Price behind https://buy.stripe.com/5kQ4gy0CPfng3wc5rR5ZC15 is active and matches",
+      "stale catalog course price $149; session checkout price $199 governs and the catalog card must be corrected",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-01-27",
+    "course": "muse-101",
+    "title": "Muse 101",
+    "meetings": [
+      "2027-01-28T02:00:00.000Z",
+      "2027-01-29T02:00:00.000Z"
+    ],
+    "capacity": 1000,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "person",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Wed + Thu · 6–8 PM PT",
+      "complimentary": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Per person",
+          "amount": 9900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1Umdt4AWpG2XvToSvvrE2NXC"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
+      "Stripe price ID for \"Per person\" ($99) not verified; confirm the Price behind https://buy.stripe.com/7sYeVc1GTfngd6M5rR5ZC17 is active and matches",
+      "stale catalog course price $149; session checkout price $99 governs and the catalog card must be corrected",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-01-30",
+    "course": "build-an-application-with-muse",
+    "title": "Build Your First App Launchathon",
+    "meetings": [
+      "2027-01-30T17:00:00.000Z"
+    ],
+    "capacity": 1000,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "person",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Sat · 9 AM–3 PM PT",
+      "complimentary": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Per person",
+          "amount": 24900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1UmdtBAWpG2XvToSa1vR7mtD"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
+      "Stripe price ID for \"Per person\" ($249) not verified; confirm the Price behind https://buy.stripe.com/7sY8wO5X9grk0k08E35ZC16 is active and matches",
+      "stale catalog course price $349; session checkout price $249 governs and the catalog card must be corrected",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-02-03",
+    "course": "ai-operations-studio",
+    "title": "AI Operations Studio for Small Business Owners",
+    "meetings": [
+      "2027-02-04T02:00:00.000Z",
+      "2027-02-05T02:00:00.000Z",
+      "2027-02-11T02:00:00.000Z",
+      "2027-02-12T02:00:00.000Z",
+      "2027-02-18T02:00:00.000Z",
+      "2027-02-19T02:00:00.000Z",
+      "2027-02-25T02:00:00.000Z",
+      "2027-02-26T02:00:00.000Z"
+    ],
+    "capacity": 10,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "business",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Feb 3–25 · Wed + Thu · 6–8 PM PT",
+      "complimentary": false,
+      "options": [
+        {
+          "id": "business",
+          "label": "Per business, includes you and one teammate",
+          "amount": 59900,
+          "units": 1,
+          "attendees": 2,
+          "priceId": "price_1UslXQAWpG2XvToSCGsbXZQi"
+        }
+      ],
+      "addOn": {
+        "id": "teammate",
+        "label": "Each additional teammate",
+        "amount": 9900,
+        "priceId": "price_1Ut8XWAWpG2XvToSTpVquR5g",
+        "max": null
+      },
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "Stripe price ID for \"Per business, includes you and one teammate\" ($599) not verified; confirm the Price behind https://buy.stripe.com/7sYbJ0adpgrk2s86vV5ZC19 is active and matches",
+      "Stripe price ID for teammate add-on ($99) not verified; confirm https://buy.stripe.com/7sY3cubhtdf86IobQf5ZC1f",
+      "additional teammates per business: NO LIMIT per Terrence's Jan 1, 2027 ruling (addOn.max null = unlimited in the quote and on the enroll page)",
+      "in-person attendee cap is 20 per Terrence's Jan 1, 2027 ruling (checkout.inPersonCapacity); combined attendeeCap intentionally unset so online attendance is not capped; add-on teammates beyond the room attend online",
+      "course record missing in Training Office catalog.json; add before import",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-03-02",
+    "course": "speed-to-lead",
+    "title": "Speed to Lead: AI for Real Estate and Insurance Professionals",
+    "meetings": [
+      "2027-03-03T02:00:00.000Z",
+      "2027-03-10T02:00:00.000Z",
+      "2027-03-13T17:00:00.000Z",
+      "2027-03-17T02:00:00.000Z"
+    ],
+    "capacity": 12,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "agent",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Mar 2–16 · Tue 6–8 PM PT + Sat lab Mar 13",
+      "complimentary": false,
+      "options": [
+        {
+          "id": "agent",
+          "label": "Per agent",
+          "amount": 49900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1UslXqAWpG2XvToSrW8l8eUR"
+        },
+        {
+          "id": "office-pair",
+          "label": "Office pair, two agents",
+          "amount": 89900,
+          "units": 2,
+          "attendees": 2,
+          "priceId": "price_1UslYFAWpG2XvToS6GewnKeq"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "Stripe price ID for \"Per agent\" ($499) not verified; confirm the Price behind https://buy.stripe.com/eVq7sK5X93EyeaQ4nN5ZC1b is active and matches",
+      "Stripe price ID for \"Office pair, two agents\" ($899) not verified; confirm the Price behind https://buy.stripe.com/7sY7sKclx7UO2s87zZ5ZC1c is active and matches",
+      "course record missing in Training Office catalog.json; add before import",
+      "lab/session times beyond the public line are assumed; confirm",
+      "Sat lab Mar 13 time not published; assumed 9 AM PT",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "street address and instructor email to confirm"
+    ]
+  },
+  {
+    "id": "vacaville-2027-04-03",
+    "course": "business-launch-studio",
+    "title": "Business Launch Studio",
+    "meetings": [
+      "2027-04-03T17:00:00.000Z",
+      "2027-04-10T17:00:00.000Z",
+      "2027-04-17T17:00:00.000Z",
+      "2027-04-24T17:00:00.000Z"
+    ],
+    "capacity": 12,
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
+    "instructor": "teem.higgs@gmail.com",
+    "checkout": {
+      "open": false,
+      "unit": "founder",
+      "format": "in-person + online",
+      "timezone": "America/Los_Angeles",
+      "schedule": "Apr 3–24 · Sat 9 AM–3 PM PT",
+      "complimentary": false,
+      "options": [
+        {
+          "id": "founder",
+          "label": "Per founder",
+          "amount": 44900,
+          "units": 1,
+          "attendees": 1,
+          "priceId": "price_1UslYPAWpG2XvToSg5JJCL1O"
+        },
+        {
+          "id": "co-founders",
+          "label": "Co-founders, two founders",
+          "amount": 64900,
+          "units": 2,
+          "attendees": 2,
+          "priceId": "price_1UslYaAWpG2XvToSjOhGQKs9"
+        }
+      ],
+      "addOn": null,
+      "attendeeCap": null,
+      "inPersonCapacity": 20
+    },
+    "flags": [
+      "Stripe price ID for \"Per founder\" ($449) not verified; confirm the Price behind https://buy.stripe.com/7sY6oG1GT8YS9UAcUj5ZC1d is active and matches",
+      "Stripe price ID for \"Co-founders, two founders\" ($649) not verified; confirm the Price behind https://buy.stripe.com/bJe14mdpB1wq6Io5rR5ZC1e is active and matches",
+      "course record missing in Training Office catalog.json; add before import",
+      "lab/session times beyond the public line are assumed; confirm",
+      "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
+      "street address and instructor email to confirm"
+    ]
+  }
+]
