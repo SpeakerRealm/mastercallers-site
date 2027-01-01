@@ -28,6 +28,27 @@
   ],
   "courses": [
     {
+      "id": "ai-for-everyday-life",
+      "category": "foundations",
+      "title": "AI for Everyday Life",
+      "level": "Basic",
+      "duration": "4 hours · two 120-minute sessions",
+      "price": 49,
+      "unit": "person",
+      "featured": true,
+      "outcome": "Put AI to work in everyday life: plan, compare, communicate, research, and create useful drafts while verifying information and protecting privacy.",
+      "audience": "Adults from complete beginners to casual AI users; people with practical household, personal or professional tasks.",
+      "does": [
+        "Use text, voice, safe photos and documents to provide context.",
+        "Plan meals, understand a notice, compare real costs, and write a reviewed message.",
+        "Build a realistic weekly plan, practice a skill, identify suspicious messages and direct Muse through a bounded task.",
+        "Complete a source-checked capstone and adapt a personal reusable prompt."
+      ],
+      "takeHome": "Eight practical lab cards, a 13-page workbook, a completed skills check, and 22 reusable prompts.",
+      "prereq": "No coding or required paid subscription. Bring a phone or laptop; printed alternatives available.",
+      "noteAfter": "Continue with Build Your Personal AI Assistant or Muse 101 when ready."
+    },
+    {
       "id": "muse-101",
       "category": "lab",
       "title": "Muse 101",
@@ -69,14 +90,38 @@
       "takeHome": "A working preview, the repository, test evidence, and the editable source.",
       "prereq": "Muse 101 or equivalent experience. Bring a one-page brief and five sample records. Muse and GitHub access are confirmed before the day. A starter repository is available if you need one.",
       "agenda": [
-        ["9:00–10:00", "Watch a completed example. Choose one user, one workflow, and three observable acceptance criteria."],
-        ["10:00–11:30", "Use Muse to build the interface and save a first version in GitHub. A peer checks the main action."],
-        ["11:30–12:30", "Connect a form to persistent storage. Verify that a record survives refresh."],
-        ["12:30–1:15", "Lunch."],
-        ["1:15–2:30", "Build the operator view and a status change. Trace one intake from entry to completion."],
-        ["2:30–3:30", "Exchange apps. Test empty input, a duplicate submission, the phone layout, and an interrupted task."],
-        ["3:30–3:45", "Break."],
-        ["3:45–5:00", "Repair the highest-impact defect. Leave with a preview, repository, test evidence, and a three-minute demo."]
+        [
+          "9:00–10:00",
+          "Watch a completed example. Choose one user, one workflow, and three observable acceptance criteria."
+        ],
+        [
+          "10:00–11:30",
+          "Use Muse to build the interface and save a first version in GitHub. A peer checks the main action."
+        ],
+        [
+          "11:30–12:30",
+          "Connect a form to persistent storage. Verify that a record survives refresh."
+        ],
+        [
+          "12:30–1:15",
+          "Lunch."
+        ],
+        [
+          "1:15–2:30",
+          "Build the operator view and a status change. Trace one intake from entry to completion."
+        ],
+        [
+          "2:30–3:30",
+          "Exchange apps. Test empty input, a duplicate submission, the phone layout, and an interrupted task."
+        ],
+        [
+          "3:30–3:45",
+          "Break."
+        ],
+        [
+          "3:45–5:00",
+          "Repair the highest-impact defect. Leave with a preview, repository, test evidence, and a three-minute demo."
+        ]
       ]
     },
     {
@@ -155,10 +200,22 @@
       "takeHome": "A BusinessRealm blueprint, an evidence log, and a dated customer test.",
       "prereq": "An offer you are willing to test with a real buyer.",
       "weeks": [
-        ["Week 1", "Use Mason to articulate the buyer, the problem, and the interview questions."],
-        ["Week 2", "Compare customer interviews and competing offers. Refine one offer and test price assumptions."],
-        ["Week 3", "Model delivery cost, contribution per sale, and the sales needed to cover monthly costs."],
-        ["Week 4", "Demonstrate the offer page or sales conversation and map the first 30 days."]
+        [
+          "Week 1",
+          "Use Mason to articulate the buyer, the problem, and the interview questions."
+        ],
+        [
+          "Week 2",
+          "Compare customer interviews and competing offers. Refine one offer and test price assumptions."
+        ],
+        [
+          "Week 3",
+          "Model delivery cost, contribution per sale, and the sales needed to cover monthly costs."
+        ],
+        [
+          "Week 4",
+          "Demonstrate the offer page or sales conversation and map the first 30 days."
+        ]
       ]
     },
     {
@@ -181,10 +238,22 @@
       "takeHome": "An application ready for a supervised pilot, and an operator guide.",
       "prereq": "An app build day or equivalent experience, and a real workflow.",
       "weeks": [
-        ["Week 1", "Map a broken handoff."],
-        ["Week 2", "Model records, access roles, and status changes."],
-        ["Week 3", "Build the workflow and test persistence and access with two test users."],
-        ["Week 4", "Run a pilot walkthrough, repair a defect, and document rollback."]
+        [
+          "Week 1",
+          "Map a broken handoff."
+        ],
+        [
+          "Week 2",
+          "Model records, access roles, and status changes."
+        ],
+        [
+          "Week 3",
+          "Build the workflow and test persistence and access with two test users."
+        ],
+        [
+          "Week 4",
+          "Run a pilot walkthrough, repair a defect, and document rollback."
+        ]
       ]
     },
     {
@@ -206,9 +275,18 @@
       "takeHome": "A briefing or follow-up agent, an approval log, and the time the task took before and after.",
       "prereq": "The assistant workshop or equivalent.",
       "weeks": [
-        ["Week 1", "Define a recurring job, a trusted source, and an evaluation set."],
-        ["Week 2", "Connect one read-only tool and generate a proposed action for approval."],
-        ["Week 3", "Run ten cases, including missing and contradictory inputs."]
+        [
+          "Week 1",
+          "Define a recurring job, a trusted source, and an evaluation set."
+        ],
+        [
+          "Week 2",
+          "Connect one read-only tool and generate a proposed action for approval."
+        ],
+        [
+          "Week 3",
+          "Run ten cases, including missing and contradictory inputs."
+        ]
       ]
     },
     {
@@ -250,10 +328,22 @@
       "takeHome": "A versioned harness, trace logs, and an operator runbook. You pass by recovering a failed job without repeating the action.",
       "prereq": "Entry exercise: run a starter app, submit a pull request, and explain a failed tool call. Sample records and a supervised test environment are used.",
       "weeks": [
-        ["Week 1", "Define tool contracts, permissions, and a fixed evaluation set."],
-        ["Week 2", "Implement state, checkpoints, and human approval."],
-        ["Week 3", "Add bounded retries, cost limits, and protection against duplicate actions."],
-        ["Week 4", "Simulate timeout, restart, and wrong-tool selection."]
+        [
+          "Week 1",
+          "Define tool contracts, permissions, and a fixed evaluation set."
+        ],
+        [
+          "Week 2",
+          "Implement state, checkpoints, and human approval."
+        ],
+        [
+          "Week 3",
+          "Add bounded retries, cost limits, and protection against duplicate actions."
+        ],
+        [
+          "Week 4",
+          "Simulate timeout, restart, and wrong-tool selection."
+        ]
       ]
     },
     {
@@ -276,10 +366,22 @@
       "takeHome": "An original diagnostic and an evidence-backed strategy card.",
       "prereq": "Bring a measurable process.",
       "weeks": [
-        ["Week 1", "Define the leak and the baseline, with a time window, a denominator, and a data source."],
-        ["Week 2", "Segment by channel or team, check the sample size, and separate observation from hypothesis."],
-        ["Week 3", "Build a funnel and a weekly trend. State recoverable contribution as a range with editable assumptions."],
-        ["Week 4", "Present a recommendation, an owner, and a 30-day measurement plan."]
+        [
+          "Week 1",
+          "Define the leak and the baseline, with a time window, a denominator, and a data source."
+        ],
+        [
+          "Week 2",
+          "Segment by channel or team, check the sample size, and separate observation from hypothesis."
+        ],
+        [
+          "Week 3",
+          "Build a funnel and a weekly trend. State recoverable contribution as a range with editable assumptions."
+        ],
+        [
+          "Week 4",
+          "Present a recommendation, an owner, and a 30-day measurement plan."
+        ]
       ]
     },
     {
@@ -322,9 +424,18 @@
       "takeHome": "Five scored sample calls, an escalation script, and a handoff record a teammate can use.",
       "prereq": "Bring a call flow.",
       "weeks": [
-        ["Week 1", "Model a caller’s objective and map the qualification questions."],
-        ["Week 2", "Build the practice flow, including the point where a person takes over."],
-        ["Week 3", "Rehearse interruptions, silence, corrections, and failed handoffs. Check the saved booking against what the caller actually asked for."]
+        [
+          "Week 1",
+          "Model a caller’s objective and map the qualification questions."
+        ],
+        [
+          "Week 2",
+          "Build the practice flow, including the point where a person takes over."
+        ],
+        [
+          "Week 3",
+          "Rehearse interruptions, silence, corrections, and failed handoffs. Check the saved booking against what the caller actually asked for."
+        ]
       ]
     },
     {
@@ -365,10 +476,22 @@
       "takeHome": "A scorecard, a before-and-after comparison with the counts, and a supervisor playbook.",
       "prereq": "Operator Studio or a call flow you already supervise.",
       "weeks": [
-        ["Week 1", "Sample practice calls and score intent, qualification, and handoff accuracy."],
-        ["Week 2", "Inspect incomplete bookings and missing records."],
-        ["Week 3", "Tune one flow and retest it against the same calls."],
-        ["Week 4", "Train a second operator and rehearse rollback."]
+        [
+          "Week 1",
+          "Sample practice calls and score intent, qualification, and handoff accuracy."
+        ],
+        [
+          "Week 2",
+          "Inspect incomplete bookings and missing records."
+        ],
+        [
+          "Week 3",
+          "Tune one flow and retest it against the same calls."
+        ],
+        [
+          "Week 4",
+          "Train a second operator and rehearse rollback."
+        ]
       ]
     },
     {
@@ -392,10 +515,22 @@
       "takeHome": "A working assistant and a one-page operating guide, plus a team guide and a clean practice dataset.",
       "prereq": "Bring one recurring workplace task and a sample document cleared for practice.",
       "weeks": [
-        ["Week 1", "Give ChatGPT, Claude, and Grok the same task. Compare the results with the original evidence, mark unsupported claims, and record where a person must verify the answer."],
-        ["Week 2", "Write a brief with the audience, the context, the constraints, and what done looks like. A partner runs it on a second example."],
-        ["Week 3", "Classify sample records, remove identifying details, and choose what is appropriate to share."],
-        ["Week 4", "Configure a weekly briefing assistant on the practice data. Test missing information, a correction, and a request that requires approval."]
+        [
+          "Week 1",
+          "Give ChatGPT, Claude, and Grok the same task. Compare the results with the original evidence, mark unsupported claims, and record where a person must verify the answer."
+        ],
+        [
+          "Week 2",
+          "Write a brief with the audience, the context, the constraints, and what done looks like. A partner runs it on a second example."
+        ],
+        [
+          "Week 3",
+          "Classify sample records, remove identifying details, and choose what is appropriate to share."
+        ],
+        [
+          "Week 4",
+          "Configure a weekly briefing assistant on the practice data. Test missing information, a correction, and a request that requires approval."
+        ]
       ]
     },
     {
@@ -454,9 +589,18 @@
       "takeHome": "A staff lesson, an operating procedure, and a 30-day adoption plan.",
       "prereq": "A team you can ask to try one workflow.",
       "weeks": [
-        ["Week 1", "Inventory repetitive work and choose a pilot with a named owner."],
-        ["Week 2", "Run a supervised trial and record time, error rate, and quality."],
-        ["Week 3", "Teach a colleague, review the data, and decide whether to expand."]
+        [
+          "Week 1",
+          "Inventory repetitive work and choose a pilot with a named owner."
+        ],
+        [
+          "Week 2",
+          "Run a supervised trial and record time, error rate, and quality."
+        ],
+        [
+          "Week 3",
+          "Teach a colleague, review the data, and decide whether to expand."
+        ]
       ]
     },
     {
@@ -479,10 +623,22 @@
       "takeHome": "A policy draft, a decision memo, and a dashboard with the denominators written on it.",
       "prereq": "A pilot that already has a record, or the authority to start the measurement.",
       "weeks": [
-        ["Week 1", "Establish baseline cost per completed task and an error measure."],
-        ["Week 2", "Define data access, approval thresholds, and escalation owners."],
-        ["Week 3", "Compare pilot results with the baseline, including software, review, and rework."],
-        ["Week 4", "Present a fund, revise, or stop decision."]
+        [
+          "Week 1",
+          "Establish baseline cost per completed task and an error measure."
+        ],
+        [
+          "Week 2",
+          "Define data access, approval thresholds, and escalation owners."
+        ],
+        [
+          "Week 3",
+          "Compare pilot results with the baseline, including software, review, and rework."
+        ],
+        [
+          "Week 4",
+          "Present a fund, revise, or stop decision."
+        ]
       ]
     },
     {
