@@ -32,7 +32,7 @@ for (const [key, path] of Object.entries({
 }
 await writeFile(
   "dist/server/index.js",
-  source + (await contents("src/device-ticket.js")) + "\n" + (await contents("src/sponsored.js")) + "\n" + (await contents("src/classroom.js")) + "\n" + (await contents("src/server.js")),
+  source + (await contents("src/device-ticket.js")) + "\n" + (await contents("src/sponsored.js")) + "\n" + (await contents("src/classroom.js")) + "\n" + (await contents("src/checkout.js")) + "\n" + (await contents("src/server.js")),
 );
 await writeFile(
   "dist/wrangler.toml",

@@ -10,3 +10,25 @@ Records are atomically saved in a version-checked R2 object. Conflicting writes 
 A configured Resend sender enables optional staff-triggered email delivery and provider-status refresh. Set RESEND_API_KEY and MAIL_FROM as Worker secrets. Otherwise all messages stay in the portal. Card collection is outside the payment ledger. Staff can reconcile actual receipts, sponsorships and refunds here.
 
 The private deployment build can supply private-materials/index.json and course files. Never commit these assets or generated Worker bundles to the public GitHub repository. Ordinary GitHub builds work without the optional pack. Administrators can also upload versioned materials through the application.
+
+## Paid registration (Stripe Checkout)
+
+The office's R2 ledger is the only seat inventory for MasterCallers, NorCal AI Works and Becoming Iconic. `src/checkout.js` adds:
+
+- `POST /api/checkout/start`: server-side quote and capacity check, a 35-minute seat hold (compare-and-swap), then a Stripe Checkout Session created with an idempotency key. Accepts JSON or a plain form post from an allowed origin. Refuses to sell when the Stripe total differs from the ledger quote.
+- `POST /api/stripe/webhook`: verifies `Stripe-Signature` (HMAC-SHA256, 5-minute tolerance), deduplicates event IDs, and handles `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `charge.refunded`. A seat is confirmed only here, and only when the amount and currency match. A payment that lands after its seat was released and the class filled is recorded for staff review, never seated over capacity.
+- `POST /api/checkout/cancel`, `GET /api/checkout/status?cs=`: release a cancelled hold after Stripe confirms expiry; report confirmed/pending/released/refunded/review.
+- `POST /api/complimentary`: Becoming Iconic seat, same roster and capacity. Requires a signed-in office account and a MinistryRealm membership assertion (HS256 JWT, `iss=ministryrealm`, `aud=mastercallers-training-office`, `org`=configured church, `status=active`, lifetime under one hour, `email` equal to the signed-in email). Returns 503 until the integration secrets exist. Never calls Stripe.
+- Admin `importSession` (from `seed/january-2027-sessions.json`, always imported closed) and `openSession`. Sessions sell only when opened, every price ID is a verified `price_…`, Stripe secrets are set, and a future meeting exists.
+
+Worker secrets (set with `npx wrangler secret put NAME -c dist/wrangler.toml`; never commit or paste them in chat):
+
+| Name | Purpose |
+|---|---|
+| `STRIPE_SECRET_KEY` | Stripe secret or restricted key (`sk_test_…` / `rk_test_…` for test mode). Restricted key needs Checkout Sessions write and Prices read. |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the endpoint `https://<office>/api/stripe/webhook` subscribed to the five events above. |
+| `MINISTRYREALM_ASSERTION_SECRET` | Shared HS256 secret used by MinistryRealm to sign membership assertions. |
+
+Worker vars: `CHECKOUT_RETURN_ORIGINS=https://norcalaiworks.org,https://mastercallers.ai` and `MINISTRYREALM_ORG_ID=<Iconic Church org id in MinistryRealm>`.
+
+Tests: `npm run build && npm test` runs the checkout suite with mocked Stripe and isolated storage.
