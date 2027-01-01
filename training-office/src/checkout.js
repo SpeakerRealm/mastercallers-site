@@ -43,6 +43,45 @@ function attendeesUsed(s, session, t = Date.now()) {
 }
 const remaining = (s, session) => Math.max(0, session.capacity - unitsUsed(s, session));
 
+// --- In-person capacity -----------------------------------------------------
+// Terrence's ruling (Jan 1, 2027): 20 in person for every class, and every
+// class is also offered online at the same price with online carrying the
+// overflow. checkout.inPersonCapacity is the room cap, counted in ATTENDEES
+// (people physically present) and enforced separately from the combined
+// purchase-unit capacity above. null/absent = no separate room cap, and the
+// session behaves exactly as it did before this field existed.
+const FORMATS = ["in-person", "online"];
+function offeredFormats(session) {
+  const f = String(session.checkout?.format || "in-person").toLowerCase();
+  const out = FORMATS.filter((x) => f.includes(x));
+  return out.length ? out : ["in-person"];
+}
+// Attendees a ledger row (hold or enrollment) places in the room. New rows
+// record inPersonAttendees explicitly: a Studio party can split, with the
+// option's included attendees in the room and add-on teammates online.
+// Legacy rows carry no split: everything counts in the room unless the row
+// is marked online.
+const rowInPerson = (row) =>
+  Number.isInteger(row.inPersonAttendees)
+    ? row.inPersonAttendees
+    : row.format === "online" ? 0 : (row.attendees || 1);
+function inPersonUsed(s, session, t = Date.now()) {
+  ensureLedger(s);
+  const enrolled = s.enrollments
+    .filter((e) => e.session === session.id && e.status === "enrolled")
+    .reduce((n, e) => n + rowInPerson(e), 0);
+  const held = s.holds
+    .filter((h) => h.session === session.id && liveHold(h, t))
+    .reduce((n, h) => n + rowInPerson(h), 0);
+  return enrolled + held;
+}
+const inPersonRemaining = (s, session) => {
+  const cap = session.checkout?.inPersonCapacity;
+  return cap == null ? null : Math.max(0, cap - inPersonUsed(s, session));
+};
+const IN_PERSON_FULL =
+  "In-person seats are full for this class. Online seats are still available.";
+
 function stripeReady(env) {
   return !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET);
 }
@@ -87,6 +126,9 @@ function publicSession(env, s, session) {
     attendeesRemaining: c.attendeeCap
       ? Math.max(0, c.attendeeCap - attendeesUsed(s, session))
       : null,
+    inPersonCapacity: c.inPersonCapacity ?? null,
+    inPersonRemaining: inPersonRemaining(s, session),
+    formats: offeredFormats(session),
     complimentary: !!c.complimentary,
   };
 }
@@ -111,6 +153,7 @@ function quote(session, b) {
     addOn: extra,
     units: option.units || 1,
     attendees: (option.attendees || 1) + extra,
+    baseAttendees: option.attendees || 1,
     amount: option.amount + extra * (c.addOn?.amount || 0),
     lines,
   };
@@ -125,6 +168,14 @@ function checkoutMutate(s, u, action, b) {
     const session = find(s.sessions, b.session);
     requireValue(b.env_open, "Registration is not open for this class.", 409);
     const q = quote(session, b);
+    // The buyer chooses how they attend. An unchosen format defaults to
+    // in-person when the class offers it (the pre-choice behaviour);
+    // a format the class does not offer is refused.
+    const offered = offeredFormats(session);
+    const format = b.format == null || b.format === ""
+      ? (offered.includes("in-person") ? "in-person" : offered[0])
+      : choice(b.format, FORMATS);
+    requireValue(offered.includes(format), "This class is not offered in that format.", 409);
     const address = validEmail(b.email);
     const mine = s.holds.find(
       (h) => h.session === session.id && h.email === address && liveHold(h, t),
@@ -143,6 +194,21 @@ function checkoutMutate(s, u, action, b) {
     requireValue(unitsUsed(s, session, t) + q.units <= session.capacity, "This class is full.", 409);
     const cap = session.checkout.attendeeCap;
     if (cap) requireValue(attendeesUsed(s, session, t) + q.attendees <= cap, "Not enough teammate seats remain.", 409);
+    // Room cap, enforced apart from the combined capacity: an online hold
+    // is never refused for room reasons. For an in-person hold the party's
+    // included attendees (the registration option itself) must fit in the
+    // room; add-on teammates beyond the room spill to online seats rather
+    // than refusing the enrollment (the Studio rule).
+    let inPersonAttendees = 0;
+    if (format === "in-person") {
+      const roomCap = session.checkout.inPersonCapacity;
+      if (roomCap == null) inPersonAttendees = q.attendees;
+      else {
+        const free = roomCap - inPersonUsed(s, session, t);
+        requireValue(q.baseAttendees <= free, IN_PERSON_FULL, 409);
+        inPersonAttendees = Math.min(q.attendees, Math.max(0, free));
+      }
+    }
     s.holds.push({
       id: b.holdId,
       session: session.id,
@@ -153,6 +219,8 @@ function checkoutMutate(s, u, action, b) {
       source: choice(b.source, ["norcal", "mastercallers", "office"]),
       client: b.client,
       ...q,
+      format,
+      inPersonAttendees,
       status: "pending",
       created: new Date(t).toISOString(),
       expires: new Date(t + CHECKOUT_MINUTES * 60000 + HOLD_GRACE_MS).toISOString(),
@@ -193,8 +261,13 @@ function fulfill(s, h, cs) {
   const wasLive = liveHold(h);
   h.status = "fulfilled";
   // Out-of-order or late completion after a local release: seat only if room
-  // remains; otherwise record the payment for a staff refund decision.
-  if (!wasLive && unitsUsed(s, session) + h.units > session.capacity) {
+  // remains; otherwise record the payment for a staff refund decision. The
+  // room check mirrors the unit check: a late payment whose in-person seats
+  // were taken while its hold was released goes to staff review too.
+  const roomCap = session.checkout?.inPersonCapacity;
+  const overRoom = roomCap != null && (h.inPersonAttendees || 0) > 0 &&
+    inPersonUsed(s, session) + h.inPersonAttendees > roomCap;
+  if (!wasLive && (unitsUsed(s, session) + h.units > session.capacity || overRoom)) {
     h.status = "paid-over-capacity";
     review(s, "paid-over-capacity", { hold: h.id, checkoutSession: cs.id, email: h.email, amount: h.amount });
     return;
@@ -205,7 +278,9 @@ function fulfill(s, h, cs) {
     attendance: {}, readiness: "pending", outcome: "pending", feedback: "",
     payment: "paid", paid: h.amount / 100, fee: h.amount / 100, created: now(), payer: h.email,
     units: h.units, attendees: h.attendees, option: h.option, addOn: h.addOn,
-    teammates: h.teammates, source: h.source, format: session.checkout.format || "in-person",
+    teammates: h.teammates, source: h.source,
+    format: h.format || session.checkout.format || "in-person",
+    inPersonAttendees: h.inPersonAttendees || 0,
     checkoutSession: cs.id, paymentIntent: cs.payment_intent || "", hold: h.id,
   });
   notify(s, p.email, "Seat confirmed", session.title);
@@ -271,13 +346,17 @@ function complimentary(s, u, b) {
     "A complimentary seat is already registered for this member.", 409,
   );
   requireValue(unitsUsed(s, session) + 1 <= session.capacity, "This class is full.", 409);
+  // A complimentary seat is a seat in the room: it counts against the
+  // in-person cap and is refused when the room is full.
+  if (c.inPersonCapacity != null)
+    requireValue(inPersonUsed(s, session) + 1 <= c.inPersonCapacity, "In-person seats are full for this class.", 409);
   const p = person(s, { email: u.email, name: b.name || m.name || u.email });
   s.enrollments.push({
     id: id(), person: p.id, session: session.id, status: "enrolled",
     attendance: {}, readiness: "pending", outcome: "pending", feedback: "",
     payment: "complimentary", paid: 0, fee: 0, created: now(), payer: "",
     units: 1, attendees: 1, source: "becoming-iconic", memberId: m.memberId,
-    format: c.format || "in-person",
+    format: "in-person", inPersonAttendees: 1,
   });
   notify(s, p.email, "Seat confirmed", session.title);
 }
@@ -429,7 +508,7 @@ async function checkoutRoute(req, env, url, u) {
         client_reference_id: holdId,
         expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
         line_items: Object.fromEntries(h.lines.map((l, i) => [i, l])),
-        metadata: { hold: holdId, session: session.id, source: h.source },
+        metadata: { hold: holdId, session: session.id, source: h.source, format: h.format || "" },
         payment_intent_data: { metadata: { hold: holdId, session: session.id } },
         success_url: base + returnPath + "?cs={CHECKOUT_SESSION_ID}",
         cancel_url: back({ session: session.id, checkout: "cancelled", hold: holdId }),
@@ -484,6 +563,7 @@ async function checkoutRoute(req, env, url, u) {
     return reply({
       status, session: session.id, title: session.title, meetings: session.meetings,
       location: session.location, attendees: h.attendees, amount: h.amount / 100,
+      format: h.format || null, inPersonAttendees: h.inPersonAttendees || 0,
       classroom: status === "confirmed" ? "Sign in to the Training Office with " + h.email.replace(/^(.).*(@.*)$/, "$1…$2") + " for your private classroom link." : "",
     });
   }
@@ -512,6 +592,14 @@ function importSession(s, b) {
   requireValue(!s.sessions.some((x) => x.id === b.id), "Session already exists.", 409);
   const capacity = Number(b.capacity);
   requireValue(Number.isInteger(capacity) && capacity > 0 && capacity <= 1000, "Capacity must be 1–1000.");
+  // Optional room cap, counted in in-person attendees and enforced apart
+  // from the combined capacity. Absent/null leaves the room uncapped.
+  const inPersonCapacity = b.checkout?.inPersonCapacity;
+  requireValue(
+    inPersonCapacity == null ||
+      (Number.isInteger(inPersonCapacity) && inPersonCapacity >= 0 && inPersonCapacity <= 1000),
+    "In-person capacity must be 0–1000.",
+  );
   s.sessions.push({
     id: required(b.id, "session id", 80), course: c.id, title: required(b.title, "class name"),
     location: required(b.location, "location"), instructor: validEmail(b.instructor),

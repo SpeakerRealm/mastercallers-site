@@ -20,37 +20,37 @@ const sessions = [
   {
     id: "vacaville-2027-01-13", course: "ai-for-everyday-life", title: "AI for Everyday Life",
     meetings: meetings([[1, 13], [1, 14]], 18), schedule: "Wed + Thu · 6–8 PM PT",
-    capacity: null, unit: "person", complimentary: true,
+    capacity: 1000, inPersonCapacity: 20, unit: "person", complimentary: true,
     options: [price("standard", "Per person", 49, 1, 1, "https://buy.stripe.com/dRm6oGdpB0sm3wc5rR5ZC12")],
   },
   {
     id: "vacaville-2027-01-20", course: "design-your-personal-ai-assistant", title: "Build Your Personal AI Assistant",
     meetings: meetings([[1, 20], [1, 21]], 18), schedule: "Wed + Thu · 6–8 PM PT",
-    capacity: null, unit: "person", complimentary: true,
+    capacity: 1000, inPersonCapacity: 20, unit: "person", complimentary: true,
     options: [price("standard", "Per person", 79, 1, 1, "https://buy.stripe.com/dRmdR899lejc7Ms7zZ5ZC18")],
   },
   {
     id: "vacaville-2027-01-23", course: "build-your-first-business-website", title: "Build Your First Website in a Day",
     meetings: [pt([1, 23], 9)], schedule: "Sat · 9 AM–3 PM PT",
-    capacity: null, unit: "person", complimentary: true,
+    capacity: 1000, inPersonCapacity: 20, unit: "person", complimentary: true,
     options: [price("standard", "Per person", 199, 1, 1, "https://buy.stripe.com/5kQ4gy0CPfng3wc5rR5ZC15")],
   },
   {
     id: "vacaville-2027-01-27", course: "muse-101", title: "Muse 101",
     meetings: meetings([[1, 27], [1, 28]], 18), schedule: "Wed + Thu · 6–8 PM PT",
-    capacity: null, unit: "person", complimentary: true,
+    capacity: 1000, inPersonCapacity: 20, unit: "person", complimentary: true,
     options: [price("standard", "Per person", 99, 1, 1, "https://buy.stripe.com/7sYeVc1GTfngd6M5rR5ZC17")],
   },
   {
     id: "vacaville-2027-01-30", course: "build-an-application-with-muse", title: "Build Your First App Launchathon",
     meetings: [pt([1, 30], 9)], schedule: "Sat · 9 AM–3 PM PT",
-    capacity: null, unit: "person", complimentary: true,
+    capacity: 1000, inPersonCapacity: 20, unit: "person", complimentary: true,
     options: [price("standard", "Per person", 249, 1, 1, "https://buy.stripe.com/7sY8wO5X9grk0k08E35ZC16")],
   },
   {
     id: "vacaville-2027-02-03", course: "ai-operations-studio", title: "AI Operations Studio for Small Business Owners",
     meetings: meetings([[2, 3], [2, 4], [2, 10], [2, 11], [2, 17], [2, 18], [2, 24], [2, 25]], 18),
-    schedule: "Feb 3–25 · Wed + Thu · 6–8 PM PT", capacity: 10, unit: "business", complimentary: false,
+    schedule: "Feb 3–25 · Wed + Thu · 6–8 PM PT", capacity: 10, inPersonCapacity: 20, unit: "business", complimentary: false,
     options: [price("business", "Per business, includes you and one teammate", 599, 1, 2, "https://buy.stripe.com/7sYbJ0adpgrk2s86vV5ZC19")],
     addOn: { id: "teammate", label: "Each additional teammate", amount: 9900, priceId: null, max: null,
       publicLink: "https://buy.stripe.com/7sY3cubhtdf86IobQf5ZC1f" },
@@ -59,7 +59,7 @@ const sessions = [
   {
     id: "vacaville-2027-03-02", course: "speed-to-lead", title: "Speed to Lead: AI for Real Estate and Insurance Professionals",
     meetings: [...meetings([[3, 2], [3, 9], [3, 16]], 18), pt([3, 13], 9)].sort(),
-    schedule: "Mar 2–16 · Tue 6–8 PM PT + Sat lab Mar 13", capacity: 12, unit: "agent", complimentary: false,
+    schedule: "Mar 2–16 · Tue 6–8 PM PT + Sat lab Mar 13", capacity: 12, inPersonCapacity: 20, unit: "agent", complimentary: false,
     options: [
       price("agent", "Per agent", 499, 1, 1, "https://buy.stripe.com/eVq7sK5X93EyeaQ4nN5ZC1b"),
       price("office-pair", "Office pair, two agents", 899, 2, 2, "https://buy.stripe.com/7sY7sKclx7UO2s87zZ5ZC1c"),
@@ -68,7 +68,7 @@ const sessions = [
   {
     id: "vacaville-2027-04-03", course: "business-launch-studio", title: "Business Launch Studio",
     meetings: meetings([[4, 3], [4, 10], [4, 17], [4, 24]], 9),
-    schedule: "Apr 3–24 · Sat 9 AM–3 PM PT", capacity: 12, unit: "founder", complimentary: false,
+    schedule: "Apr 3–24 · Sat 9 AM–3 PM PT", capacity: 12, inPersonCapacity: 20, unit: "founder", complimentary: false,
     options: [
       price("founder", "Per founder", 449, 1, 1, "https://buy.stripe.com/7sY6oG1GT8YS9UAcUj5ZC1d"),
       price("co-founders", "Co-founders, two founders", 649, 2, 2, "https://buy.stripe.com/bJe14mdpB1wq6Io5rR5ZC1e"),
@@ -99,11 +99,12 @@ for (const s of sessions) {
     id: s.id, course: s.course, title: s.title, meetings: s.meetings, capacity: s.capacity,
     location: LOCATION, instructor: null,
     checkout: {
-      open: false, unit: s.unit, format: "in-person", timezone: TZ, schedule: s.schedule,
+      open: false, unit: s.unit, format: "in-person + online", timezone: TZ, schedule: s.schedule,
       complimentary: s.complimentary,
       options: s.options.map(({ publicLink, ...o }) => o),
       addOn: s.addOn ? (({ publicLink, ...a }) => a)(s.addOn) : null,
       attendeeCap: s.attendeeCap ?? null,
+      inPersonCapacity: s.inPersonCapacity ?? null,
     },
     flags,
   });

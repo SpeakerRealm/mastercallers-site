@@ -21,7 +21,7 @@
     for (let i = 0; i < 20; i++) {
       let s;
       try { s = await get('/api/checkout/status?cs=' + encodeURIComponent(q.get('cs'))); } catch { s = {status:'unknown'}; }
-      if (s.status === 'confirmed') return show('You are enrolled', `<p><strong>${esc(s.title)}</strong></p><p>${s.meetings.map(when).join('<br>')}</p><p>${esc(s.location)}</p><p>Payment received: ${money(s.amount)} for ${s.attendees} attendee${s.attendees === 1 ? '' : 's'}. ${esc(s.classroom)}</p>`);
+      if (s.status === 'confirmed') return show('You are enrolled', `<p><strong>${esc(s.title)}</strong></p><p>${s.meetings.map(when).join('<br>')}</p><p>${esc(s.location)}</p><p>Payment received: ${money(s.amount)} for ${s.attendees} attendee${s.attendees === 1 ? '' : 's'}${s.format ? ` (${s.format === 'online' ? 'online' : s.inPersonAttendees && s.inPersonAttendees < s.attendees ? `${s.inPersonAttendees} in person, ${s.attendees - s.inPersonAttendees} online` : s.format})` : ''}. ${esc(s.classroom)}</p>`);
       if (s.status === 'review') return show('Payment received, seat under review', '<p>Your payment arrived after the last seat was taken or did not match the listed price. We will contact you to transfer or refund it. You have not been charged twice.</p>');
       if (s.status === 'released' || s.status === 'refunded') return show('Checkout not completed', '<p>No seat was confirmed for this checkout. <a href="/train#vacaville">Return to the schedule</a>.</p>');
       show('Confirming your payment', '<p>Stripe has returned you here. We confirm your seat only after Stripe verifies the payment with us. This usually takes a few seconds.</p>');
@@ -45,6 +45,8 @@
   const notice = q.get('checkout') === 'cancelled' ? '<p class="notice">Checkout cancelled. Your held seat was released and nothing was charged.</p>' : q.get('error') ? `<p class="notice" role="alert">${esc(q.get('error'))}</p>` : '';
   const addOn = session.addOn ? `<label>Additional teammates (${money(session.addOn.amount)} each)<input type="number" name="addOn" min="0" max="${session.addOn.max ?? 0}" value="${Math.min(Number(q.get('addOn')) || 0, session.addOn.max ?? 0)}"></label>` : '';
   const options = session.options.length > 1 ? `<fieldset><legend>Registration option</legend>${session.options.map((o) => `<label><input type="radio" name="option" value="${esc(o.id)}" ${o.id === option.id ? 'checked' : ''}> ${esc(o.label)}, ${money(o.amount)}</label>`).join('')}</fieldset>` : `<input type="hidden" name="option" value="${esc(option.id)}">`;
+  const formats = session.formats && session.formats.length ? session.formats : ['in-person'];
+  const formatField = formats.length > 1 ? `<fieldset><legend>How will you attend?</legend>${formats.map((f) => `<label><input type="radio" name="format" value="${f}" ${f === 'in-person' ? 'checked' : ''}> ${f === 'in-person' ? 'In person' : 'Online (live)'}</label>`).join('')}${session.inPersonRemaining != null ? `<p>${session.inPersonRemaining} in-person seat${session.inPersonRemaining === 1 ? '' : 's'} remaining. Online seats are not capped; if in-person seats fill, additional teammates attend online.</p>` : ''}</fieldset>` : `<input type="hidden" name="format" value="${formats[0]}">`;
   show(session.title, `${notice}
     <p>${session.meetings.map(when).join('<br>')}</p>
     <p>${esc(session.location)} · ${esc(session.format === 'online' ? 'Live online' : 'In person')}</p>
@@ -55,6 +57,7 @@
       <input type="hidden" name="returnPath" value="/enroll">
       <input type="hidden" name="source" value="mastercallers">
       ${options}
+      ${formatField}
       <label>Full name<input name="name" required maxlength="120" autocomplete="name"></label>
       <label>Email<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
       ${session.unit === 'business' ? '<label>Business name<input name="organization" maxlength="160" autocomplete="organization"></label>' : ''}

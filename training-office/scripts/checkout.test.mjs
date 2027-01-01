@@ -343,6 +343,147 @@ test("existing flows preserved; internal ledger actions not callable; foreign or
   assert.equal((await catalogSession(legacy.id)).paidOpen, false, "legacy session never advertises paid checkout");
 });
 
+// --- In-person capacity (Terrence's ruling, Jan 1, 2027) -------------------
+// Every class caps the room at a fixed number of in-person attendees while
+// online attendance carries the overflow at the same price. The room cap is
+// checkout.inPersonCapacity, counted in attendees and enforced apart from
+// the combined purchase-unit capacity.
+const hybrid = (over = {}) => ({
+  id: "t-hybrid-" + ++n, course: "ai-for-everyday-life",
+  courseRecord: { id: "ai-for-everyday-life", title: "AI for Everyday Life", price: 49, unit: "person" },
+  title: "AI for Everyday Life", meetings: ["2027-06-13T01:00:00.000Z", "2027-06-14T01:00:00.000Z"],
+  capacity: 30, location: "Suite 128, Vacaville", instructor: "owner@example.test",
+  checkout: { unit: "person", format: "in-person + online", timezone: "America/Los_Angeles", complimentary: true,
+    inPersonCapacity: 20,
+    options: [{ id: "standard", label: "Per person", amount: 4900, units: 1, attendees: 1, priceId: "price_everyday49" }], addOn: null },
+  ...over,
+});
+const withRoom = (rec, room) => ({ ...rec, checkout: { ...rec.checkout, inPersonCapacity: room } });
+
+test("in-person cap 20: the 21st in-person buyer is refused while an online buyer succeeds", async () => {
+  const sid = await openSession(hybrid());
+  const c0 = await catalogSession(sid);
+  assert.deepEqual(c0.formats, ["in-person", "online"]);
+  assert.equal(c0.inPersonCapacity, 20);
+  assert.equal(c0.inPersonRemaining, 20);
+  let firstHold;
+  for (let i = 0; i < 20; i++) {
+    const [st, r] = await start(sid, { format: "in-person" });
+    assert.equal(st, 200, "in-person buyer " + (i + 1) + ": " + JSON.stringify(r));
+    if (i === 0) firstHold = r.hold;
+  }
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0, "twenty in-person holds fill the room");
+  assert.equal((await catalogSession(sid)).remaining, 10, "combined capacity still has room: the refusal is the room cap, not the class cap");
+  const [st21, r21] = await start(sid, { format: "in-person" });
+  assert.equal(st21, 409);
+  assert.match(r21.error, /In-person seats are full/);
+  const [stOn, rOn] = await start(sid, { format: "online" });
+  assert.equal(stOn, 200, "online buyer succeeds at the same moment: " + JSON.stringify(rOn));
+  const csOn = [...stripeSessions.values()].find((x) => x.metadata.hold === rOn.hold);
+  await signed(paid(csOn.id));
+  const eOn = state().enrollments.find((e) => e.checkoutSession === csOn.id);
+  assert.deepEqual([eOn.format, eOn.inPersonAttendees], ["online", 0], "online enrollment records its chosen format and takes no room seat");
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0);
+  const csIp = [...stripeSessions.values()].find((x) => x.metadata.hold === firstHold);
+  await signed(paid(csIp.id));
+  const eIp = state().enrollments.find((e) => e.checkoutSession === csIp.id);
+  assert.deepEqual([eIp.format, eIp.inPersonAttendees], ["in-person", 1], "in-person enrollment records its chosen format");
+  assert.equal((await call("/api/checkout/status?cs=" + csIp.id))[1].format, "in-person");
+});
+
+test("in-person holds count against the room cap and release on cancel and on expiry", async () => {
+  const sid = await openSession(withRoom(hybrid(), 1));
+  const [, r1] = await start(sid, { format: "in-person" });
+  assert.ok(r1.url);
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0, "a live hold takes the only room seat");
+  assert.equal((await start(sid, { format: "in-person" }))[0], 409);
+  assert.equal((await start(sid, { format: "online" }))[0], 200, "online is never refused for room reasons");
+  const [, c] = await call("/api/checkout/cancel", { method: "POST", origin: NORCAL, body: { hold: r1.hold } });
+  assert.equal(c.released, true);
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 1, "cancel frees the room seat");
+  const [, r2] = await start(sid); // no format chosen: defaults to in-person, as before the choice existed
+  assert.ok(r2.url);
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0);
+  const raw = data.get("office/v1/records.json"); const s = JSON.parse(raw.value);
+  s.holds.find((h) => h.id === r2.hold).expires = new Date(Date.now() - 1000).toISOString();
+  data.set("office/v1/records.json", { etag: String(++rev), value: JSON.stringify(s) });
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 1, "an expired hold frees the room seat");
+  assert.equal((await start(sid, { format: "in-person" }))[0], 200);
+});
+
+test("refund cancels the enrollment and frees the in-person seat", async () => {
+  const sid = await openSession(withRoom(hybrid(), 1));
+  await start(sid, { format: "in-person" });
+  const cs = [...stripeSessions.values()].at(-1);
+  await signed(paid(cs.id));
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0);
+  assert.equal((await start(sid, { format: "in-person" }))[0], 409);
+  await signed(event("charge.refunded", { id: "ch_2", payment_intent: cs.payment_intent, refunded: true, amount_refunded: 4900 }));
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 1, "the refunded enrollment leaves the room count");
+  assert.equal((await start(sid, { format: "in-person" }))[0], 200);
+});
+
+test("Studio: included attendees take the room first; add-on teammates spill online past the cap", async () => {
+  const sid = await openSession({
+    id: "t-studio-room", course: "ai-operations-studio",
+    courseRecord: { id: "ai-operations-studio", title: "AI Operations Studio for Small Business Owners", price: 599, unit: "business" },
+    title: "AI Operations Studio", meetings: ["2027-06-04T02:00:00.000Z"], capacity: 10,
+    location: "Suite 128", instructor: "owner@example.test",
+    checkout: { unit: "business", format: "in-person + online", complimentary: false, inPersonCapacity: 3,
+      options: [{ id: "business", label: "Per business", amount: 59900, units: 1, attendees: 2, priceId: "price_studio599" }],
+      addOn: { id: "teammate", label: "Additional teammate", amount: 9900, priceId: "price_team99", max: 3 } },
+  });
+  // Business A: 2 included attendees + 2 add-on teammates = 4 attendees, room holds 3.
+  const [sa, a] = await start(sid, { format: "in-person", addOn: 2, teammates: ["Ana", "Ben"] });
+  assert.equal(sa, 200, JSON.stringify(a));
+  const csA = [...stripeSessions.values()].at(-1);
+  assert.equal(csA.amount_total, 59900 + 2 * 9900);
+  await signed(paid(csA.id));
+  const eA = state().enrollments.find((e) => e.checkoutSession === csA.id);
+  assert.deepEqual([eA.attendees, eA.inPersonAttendees, eA.format], [4, 3, "in-person"],
+    "2 included + 1 add-on in the room; the last add-on teammate is online, not refused");
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0);
+  // Business B's included party no longer fits in the room...
+  const [sb, rb] = await start(sid, { format: "in-person" });
+  assert.equal(sb, 409);
+  assert.match(rb.error, /In-person seats are full/);
+  // ...but B enrolls online, add-on included, without touching the room count.
+  const [so, ro] = await start(sid, { format: "online", addOn: 1 });
+  assert.equal(so, 200, JSON.stringify(ro));
+  const csB = [...stripeSessions.values()].at(-1);
+  await signed(paid(csB.id));
+  const eB = state().enrollments.find((e) => e.checkoutSession === csB.id);
+  assert.deepEqual([eB.attendees, eB.inPersonAttendees, eB.format], [3, 0, "online"]);
+  assert.equal((await catalogSession(sid)).remaining, 8, "both businesses count against business capacity");
+});
+
+test("complimentary church seat counts against the in-person cap", async () => {
+  env = churchEnv;
+  const sid = await openSession(withRoom(hybrid(), 1));
+  const who = "member2@example.test";
+  assert.equal((await comp(sid, who, assertion({ sub: "m9", email: who })))[0], 200);
+  const e = state().enrollments.find((e) => e.memberId === "m9");
+  assert.deepEqual([e.format, e.inPersonAttendees], ["in-person", 1]);
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0);
+  assert.equal((await start(sid, { format: "in-person" }))[0], 409, "the room is full for paid in-person buyers too");
+  assert.equal((await start(sid, { format: "online" }))[0], 200);
+  const who2 = "member3@example.test";
+  assert.equal((await comp(sid, who2, assertion({ sub: "m10", email: who2 })))[0], 409, "a second church seat is refused when the room is full");
+  env = { ...base };
+});
+
+test("importSession validates the in-person capacity; a zero cap is online-only", async () => {
+  assert.equal((await admin("importSession", withRoom(hybrid(), -1)))[0], 400);
+  assert.equal((await admin("importSession", withRoom(hybrid(), 2.5)))[0], 400);
+  const zero = withRoom(hybrid(), 0);
+  assert.equal((await admin("importSession", zero))[0], 200);
+  assert.equal((await admin("openSession", { session: zero.id, open: true }))[0], 200);
+  assert.equal((await catalogSession(zero.id)).inPersonRemaining, 0);
+  assert.equal((await start(zero.id, { format: "in-person" }))[0], 409);
+  assert.equal((await start(zero.id, { format: "online" }))[0], 200);
+  assert.equal((await start(zero.id, { format: "carrier-pigeon" }))[0], 400, "unknown formats are refused");
+});
+
 test("no-JavaScript form post redirects to Stripe, and errors return to the branded page", async () => {
   const sid = await openSession(everyday({ capacity: 1 }));
   const post = (fields) => worker.fetch(new Request(OFFICE + "/api/checkout/start", { method: "POST",

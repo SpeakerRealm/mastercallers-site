@@ -7,7 +7,7 @@
       "2027-01-14T02:00:00.000Z",
       "2027-01-15T02:00:00.000Z"
     ],
-    "capacity": null,
+    "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
@@ -15,7 +15,7 @@
       "unit": "person",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Wed + Thu \u00b7 6\u20138 PM PT",
+      "schedule": "Wed + Thu · 6–8 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -28,10 +28,11 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
-      "capacity not published; owner must set seat count",
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
       "Stripe price ID for \"Per person\" ($49) not verified; confirm the Price behind https://buy.stripe.com/dRm6oGdpB0sm3wc5rR5ZC12 is active and matches",
       "course record missing in Training Office catalog.json; add before import",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
@@ -47,7 +48,7 @@
       "2027-01-21T02:00:00.000Z",
       "2027-01-22T02:00:00.000Z"
     ],
-    "capacity": null,
+    "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
@@ -55,7 +56,7 @@
       "unit": "person",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Wed + Thu \u00b7 6\u20138 PM PT",
+      "schedule": "Wed + Thu · 6–8 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -68,10 +69,11 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
-      "capacity not published; owner must set seat count",
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
       "Stripe price ID for \"Per person\" ($79) not verified; confirm the Price behind https://buy.stripe.com/dRmdR899lejc7Ms7zZ5ZC18 is active and matches",
       "stale catalog course price $149; session checkout price $79 governs and the catalog card must be corrected",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
@@ -86,7 +88,7 @@
     "meetings": [
       "2027-01-23T17:00:00.000Z"
     ],
-    "capacity": null,
+    "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
@@ -94,7 +96,7 @@
       "unit": "person",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Sat \u00b7 9 AM\u20133 PM PT",
+      "schedule": "Sat · 9 AM–3 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -107,10 +109,11 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
-      "capacity not published; owner must set seat count",
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
       "Stripe price ID for \"Per person\" ($199) not verified; confirm the Price behind https://buy.stripe.com/5kQ4gy0CPfng3wc5rR5ZC15 is active and matches",
       "stale catalog course price $149; session checkout price $199 governs and the catalog card must be corrected",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
@@ -126,7 +129,7 @@
       "2027-01-28T02:00:00.000Z",
       "2027-01-29T02:00:00.000Z"
     ],
-    "capacity": null,
+    "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
@@ -134,7 +137,7 @@
       "unit": "person",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Wed + Thu \u00b7 6\u20138 PM PT",
+      "schedule": "Wed + Thu · 6–8 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -147,10 +150,11 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
-      "capacity not published; owner must set seat count",
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
       "Stripe price ID for \"Per person\" ($99) not verified; confirm the Price behind https://buy.stripe.com/7sYeVc1GTfngd6M5rR5ZC17 is active and matches",
       "stale catalog course price $149; session checkout price $99 governs and the catalog card must be corrected",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
@@ -165,7 +169,7 @@
     "meetings": [
       "2027-01-30T17:00:00.000Z"
     ],
-    "capacity": null,
+    "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
@@ -173,7 +177,7 @@
       "unit": "person",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Sat \u00b7 9 AM\u20133 PM PT",
+      "schedule": "Sat · 9 AM–3 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -186,10 +190,11 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
-      "capacity not published; owner must set seat count",
+      "capacities set per Terrence's Jan 1, 2027 ruling: in-person cap 20 (checkout.inPersonCapacity); combined capacity 1000 is a ledger ceiling only, set to the import maximum so it never binds before the room cap; online attendance is intentionally not capped",
       "Stripe price ID for \"Per person\" ($249) not verified; confirm the Price behind https://buy.stripe.com/7sY8wO5X9grk0k08E35ZC16 is active and matches",
       "stale catalog course price $349; session checkout price $249 governs and the catalog card must be corrected",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
@@ -219,7 +224,7 @@
       "unit": "business",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Feb 3\u201325 \u00b7 Wed + Thu \u00b7 6\u20138 PM PT",
+      "schedule": "Feb 3–25 · Wed + Thu · 6–8 PM PT",
       "complimentary": false,
       "options": [
         {
@@ -238,13 +243,14 @@
         "priceId": "price_1Ut8XWAWpG2XvToSTpVquR5g",
         "max": null
       },
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
       "Stripe price ID for \"Per business, includes you and one teammate\" ($599) not verified; confirm the Price behind https://buy.stripe.com/7sYbJ0adpgrk2s86vV5ZC19 is active and matches",
       "Stripe price ID for teammate add-on ($99) not verified; confirm https://buy.stripe.com/7sY3cubhtdf86IobQf5ZC1f",
       "maximum additional teammates per business not published",
-      "total attendee (teammate) cap not published",
+      "in-person attendee cap is 20 per Terrence's Jan 1, 2027 ruling (checkout.inPersonCapacity); combined attendeeCap intentionally unset so online attendance is not capped; add-on teammates beyond the room attend online",
       "course record missing in Training Office catalog.json; add before import",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",
       "street address and instructor email to confirm"
@@ -268,7 +274,7 @@
       "unit": "agent",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Mar 2\u201316 \u00b7 Tue 6\u20138 PM PT + Sat lab Mar 13",
+      "schedule": "Mar 2–16 · Tue 6–8 PM PT + Sat lab Mar 13",
       "complimentary": false,
       "options": [
         {
@@ -289,7 +295,8 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
       "Stripe price ID for \"Per agent\" ($499) not verified; confirm the Price behind https://buy.stripe.com/eVq7sK5X93EyeaQ4nN5ZC1b is active and matches",
@@ -319,7 +326,7 @@
       "unit": "founder",
       "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Apr 3\u201324 \u00b7 Sat 9 AM\u20133 PM PT",
+      "schedule": "Apr 3–24 · Sat 9 AM–3 PM PT",
       "complimentary": false,
       "options": [
         {
@@ -340,7 +347,8 @@
         }
       ],
       "addOn": null,
-      "attendeeCap": null
+      "attendeeCap": null,
+      "inPersonCapacity": 20
     },
     "flags": [
       "Stripe price ID for \"Per founder\" ($449) not verified; confirm the Price behind https://buy.stripe.com/7sY6oG1GT8YS9UAcUj5ZC1d is active and matches",
