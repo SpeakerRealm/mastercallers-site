@@ -9,7 +9,8 @@ const CATALOG = JSON.parse(await readFile("../catalog.json", "utf8"));
 const pt = (day, hour, minute = 0) =>
   new Date(Date.UTC(2027, day[0] - 1, day[1], hour + 8, minute)).toISOString();
 const meetings = (days, hour, minute) => days.map((d) => pt(d, hour, minute));
-const LOCATION = "MasterCallers, Suite 128, Vacaville, CA";
+const LOCATION = "479 Mason St Suite 128, Vacaville, CA 95688 + online";
+const INSTRUCTOR = "teem.higgs@gmail.com"; // confirmed by Terrence, Jan 1, 2027
 const TZ = "America/Los_Angeles";
 
 const price = (id, label, amount, units = 1, attendees = 1, link) => ({
@@ -94,10 +95,10 @@ for (const s of sessions) {
   if (s.course === "speed-to-lead") flags.push("Sat lab Mar 13 time not published; assumed 9 AM PT");
   flags.push("public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only");
   if (s.complimentary) flags.push("church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration");
-  flags.push("street address and instructor email to confirm");
+  // street address + instructor email confirmed by Terrence (Jan 1, 2027); no flag.
   records.push({
     id: s.id, course: s.course, title: s.title, meetings: s.meetings, capacity: s.capacity,
-    location: LOCATION, instructor: null,
+    location: LOCATION, instructor: INSTRUCTOR,
     checkout: {
       open: false, unit: s.unit, format: "in-person + online", timezone: TZ, schedule: s.schedule,
       complimentary: s.complimentary,

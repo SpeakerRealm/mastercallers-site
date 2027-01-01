@@ -13,7 +13,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - course record missing in Training Office catalog.json; add before import
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
   - church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### Build Your Personal AI Assistant (vacaville-2027-01-20)
 - Schedule: Wed + Thu · 6–8 PM PT; 2 meetings (2027-01-21T02:00:00.000Z → 2027-01-22T02:00:00.000Z UTC)
@@ -26,7 +26,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - stale catalog course price $149; session checkout price $79 governs and the catalog card must be corrected
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
   - church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### Build Your First Website in a Day (vacaville-2027-01-23)
 - Schedule: Sat · 9 AM–3 PM PT; 1 meetings (2027-01-23T17:00:00.000Z → 2027-01-23T17:00:00.000Z UTC)
@@ -39,7 +39,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - stale catalog course price $149; session checkout price $199 governs and the catalog card must be corrected
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
   - church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### Muse 101 (vacaville-2027-01-27)
 - Schedule: Wed + Thu · 6–8 PM PT; 2 meetings (2027-01-28T02:00:00.000Z → 2027-01-29T02:00:00.000Z UTC)
@@ -52,7 +52,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - stale catalog course price $149; session checkout price $99 governs and the catalog card must be corrected
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
   - church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### Build Your First App Launchathon (vacaville-2027-01-30)
 - Schedule: Sat · 9 AM–3 PM PT; 1 meetings (2027-01-30T17:00:00.000Z → 2027-01-30T17:00:00.000Z UTC)
@@ -65,7 +65,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - stale catalog course price $349; session checkout price $249 governs and the catalog card must be corrected
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
   - church complimentary eligibility for this class assumed; confirm with Becoming Iconic and MinistryRealm integration
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### AI Operations Studio for Small Business Owners (vacaville-2027-02-03)
 - Schedule: Feb 3–25 · Wed + Thu · 6–8 PM PT; 8 meetings (2027-02-04T02:00:00.000Z → 2027-02-26T02:00:00.000Z UTC)
@@ -80,7 +80,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - total attendee (teammate) cap not published
   - course record missing in Training Office catalog.json; add before import
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### Speed to Lead: AI for Real Estate and Insurance Professionals (vacaville-2027-03-02)
 - Schedule: Mar 2–16 · Tue 6–8 PM PT + Sat lab Mar 13; 4 meetings (2027-03-03T02:00:00.000Z → 2027-03-17T02:00:00.000Z UTC)
@@ -94,7 +94,7 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - lab/session times beyond the public line are assumed; confirm
   - Sat lab Mar 13 time not published; assumed 9 AM PT
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)
 
 ### Business Launch Studio (vacaville-2027-04-03)
 - Schedule: Apr 3–24 · Sat 9 AM–3 PM PT; 4 meetings (2027-04-03T17:00:00.000Z → 2027-04-24T17:00:00.000Z UTC)
@@ -107,4 +107,4 @@ Generated from the public schedule on vacaville.html and train.html (Dec 31 2026
   - course record missing in Training Office catalog.json; add before import
   - lab/session times beyond the public line are assumed; confirm
   - public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only
-  - street address and instructor email to confirm
+  - street address and instructor email — CONFIRMED: 479 Mason St Suite 128, Vacaville, CA 95688; instructor teem.higgs@gmail.com (Terrence, Jan 1, 2027)

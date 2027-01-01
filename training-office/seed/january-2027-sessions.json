@@ -9,7 +9,7 @@
     ],
     "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "person",
@@ -50,7 +50,7 @@
     ],
     "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "person",
@@ -90,7 +90,7 @@
     ],
     "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "person",
@@ -131,7 +131,7 @@
     ],
     "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "person",
@@ -171,7 +171,7 @@
     ],
     "capacity": 1000,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "person",
@@ -218,7 +218,7 @@
     ],
     "capacity": 10,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "business",
@@ -268,7 +268,7 @@
     ],
     "capacity": 12,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "agent",
@@ -320,7 +320,7 @@
     ],
     "capacity": 12,
     "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
-    "instructor": null,
+    "instructor": "teem.higgs@gmail.com",
     "checkout": {
       "open": false,
       "unit": "founder",
