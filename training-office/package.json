@@ -5,6 +5,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate-artifact.mjs",
-    "test": "node --test scripts/office.test.mjs scripts/checkout.test.mjs"
+    "test": "node --test scripts/office.test.mjs scripts/checkout.test.mjs scripts/entitlement.test.mjs"
   }
 }
