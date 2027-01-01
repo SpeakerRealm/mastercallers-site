@@ -242,7 +242,23 @@ function teach(u, s) {
 function learner(u, e, state) {
   return state.people.some((p) => p.id === e.person && p.email === u?.email);
 }
+// Student materials require a real entitlement, not merely an enrollment
+// row: the enrollment must be active (status "enrolled") AND settled —
+// paid in full, sponsored, or a verified complimentary entitlement.
+// Enrollments are created payment:"unpaid", paid:0, so status alone must
+// never grant access. Instructor materials require teaching the session
+// (teach()) or admin; a student entitlement never unlocks them.
+function entitledEnrollment(u, e, state) {
+  return (
+    e.status === "enrolled" &&
+    learner(u, e, state) &&
+    (e.payment === "paid" ||
+      e.payment === "sponsored" ||
+      e.payment === "complimentary")
+  );
+}
 function allowedMaterial(u, m, state) {
+  if (!u) return false;
   if (u?.role === "admin") return true;
   return state.sessions.some(
     (s) =>
@@ -250,10 +266,7 @@ function allowedMaterial(u, m, state) {
       (teach(u, s) ||
         (m.visibility === "student" &&
           state.enrollments.some(
-            (e) =>
-              e.session === s.id &&
-              e.status === "enrolled" &&
-              learner(u, e, state),
+            (e) => e.session === s.id && entitledEnrollment(u, e, state),
           ))),
   );
 }
