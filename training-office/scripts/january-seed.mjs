@@ -83,7 +83,7 @@ for (const s of sessions) {
   for (const o of s.options) flags.push(`Stripe price ID for "${o.label}" ($${o.amount / 100}) not verified; confirm the Price behind ${o.publicLink} is active and matches`);
   if (s.addOn) {
     flags.push(`Stripe price ID for teammate add-on ($99) not verified; confirm ${s.addOn.publicLink}`);
-    flags.push("maximum additional teammates per business not published");
+    flags.push("additional teammates per business: NO LIMIT per Terrence's Jan 1, 2027 ruling (addOn.max null = unlimited)");
     flags.push("total attendee (teammate) cap not published");
   }
   const course = CATALOG.courses.find((c) => c.id === s.course);

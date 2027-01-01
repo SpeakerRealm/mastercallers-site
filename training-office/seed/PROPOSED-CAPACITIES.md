@@ -68,12 +68,19 @@ operative limit for January is the in-person cap of 20. The spring
 sessions keep the combined capacities already seeded from their
 published pages (10 / 12 / 12); the room cap of 20 applies on top.
 
-Deliberately left unset, still Terrence's to confirm:
+Studio add-on teammates — RESOLVED by Terrence's ruling (Jan 1, 2027,
+10:17 AM PT): "There is no limit on add ons." There is NO per-business
+maximum on $99 add-on teammates. The seed's add-on `max` stays `null`,
+and `null` now means unlimited: the quote (`src/checkout.js`) and the
+enroll page accept any non-negative add-on quantity when `max` is null
+(a numeric `max` would still cap). Add-on attendees beyond the
+20-person room attend online under the room-spill rule, never a refused
+enrollment. Proven by the checkout test "Studio: add-on teammates are
+unlimited when max is null; extra attendees spill online" (25 add-ons
+on one business: 27 attendees, 20 in the room, 7 online).
 
-- Studio add-on `max` stays `null`, so the quote still refuses add-on
-  quantities above 0 until a per-business maximum is approved (the
-  earlier proposal was 2). The room-spill behaviour above applies
-  whenever a maximum is set.
+Deliberately left unset:
+
 - Studio combined `attendeeCap` stays `null`: the proposed total of 40
   is superseded by the room cap, and a combined attendee cap would cut
   off online attendance, which the ruling says carries the overflow.

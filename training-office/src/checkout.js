@@ -141,8 +141,10 @@ function quote(session, b) {
   let extra = 0;
   if (c.addOn) {
     extra = Number(b.addOn || 0);
+    // addOn.max null means NO per-business limit (Terrence, Jan 1 2027:
+    // "There is no limit on add ons"). A numeric max caps the quantity.
     requireValue(
-      Number.isInteger(extra) && extra >= 0 && extra <= (c.addOn.max ?? 0),
+      Number.isInteger(extra) && extra >= 0 && (c.addOn.max == null || extra <= c.addOn.max),
       "Choose a valid number of additional teammates.",
     );
   } else requireValue(!b.addOn, "This class has no add-on seats.");

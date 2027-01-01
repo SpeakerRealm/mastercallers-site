@@ -249,7 +249,7 @@
     "flags": [
       "Stripe price ID for \"Per business, includes you and one teammate\" ($599) not verified; confirm the Price behind https://buy.stripe.com/7sYbJ0adpgrk2s86vV5ZC19 is active and matches",
       "Stripe price ID for teammate add-on ($99) not verified; confirm https://buy.stripe.com/7sY3cubhtdf86IobQf5ZC1f",
-      "maximum additional teammates per business not published",
+      "additional teammates per business: NO LIMIT per Terrence's Jan 1, 2027 ruling (addOn.max null = unlimited in the quote and on the enroll page)",
       "in-person attendee cap is 20 per Terrence's Jan 1, 2027 ruling (checkout.inPersonCapacity); combined attendeeCap intentionally unset so online attendance is not capped; add-on teammates beyond the room attend online",
       "course record missing in Training Office catalog.json; add before import",
       "public page says in person; online delivery is advertised for spring studios but not verified, seeded as in-person only",

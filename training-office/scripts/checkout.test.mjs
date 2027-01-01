@@ -457,6 +457,36 @@ test("Studio: included attendees take the room first; add-on teammates spill onl
   assert.equal((await catalogSession(sid)).remaining, 8, "both businesses count against business capacity");
 });
 
+test("Studio: add-on teammates are unlimited when max is null; extra attendees spill online", async () => {
+  // Terrence, Jan 1 2027: "There is no limit on add ons." The seed carries
+  // addOn.max as null, which the quote reads as uncapped.
+  const sid = await openSession({
+    id: "t-studio-unlimited", course: "ai-operations-studio",
+    courseRecord: { id: "ai-operations-studio", title: "AI Operations Studio for Small Business Owners", price: 599, unit: "business" },
+    title: "AI Operations Studio", meetings: ["2027-06-04T02:00:00.000Z"], capacity: 10,
+    location: "Suite 128", instructor: "owner@example.test",
+    checkout: { unit: "business", format: "in-person + online", complimentary: false, inPersonCapacity: 20,
+      options: [{ id: "business", label: "Per business", amount: 59900, units: 1, attendees: 2, priceId: "price_studio599" }],
+      addOn: { id: "teammate", label: "Each additional teammate", amount: 9900, priceId: "price_team99", max: null } },
+  });
+  const c = await catalogSession(sid);
+  assert.equal(c.addOn.max, null, "catalog carries the as-seeded no-limit value");
+  assert.equal(c.addOn.amount, 99, "the $99 add-on price is unchanged");
+  assert.equal((await start(sid, { addOn: -1 }))[0], 400, "negative quantities still refused");
+  assert.equal((await start(sid, { addOn: 2.5 }))[0], 400, "fractional quantities still refused");
+  // 25 add-ons for one business: far past the old proposed max of 2, and
+  // more attendees than the 20-seat room holds.
+  const [s, r] = await start(sid, { format: "in-person", addOn: 25 });
+  assert.equal(s, 200, JSON.stringify(r));
+  const cs = [...stripeSessions.values()].at(-1);
+  assert.equal(cs.amount_total, 59900 + 25 * 9900, "$599 + 25 x $99");
+  await signed(paid(cs.id));
+  const e = state().enrollments.find((e) => e.checkoutSession === cs.id);
+  assert.deepEqual([e.attendees, e.inPersonAttendees, e.addOn], [27, 20, 25],
+    "2 included + 18 add-ons fill the 20-seat room; the other 7 add-ons attend online, none refused");
+  assert.equal((await catalogSession(sid)).inPersonRemaining, 0);
+});
+
 test("complimentary church seat counts against the in-person cap", async () => {
   env = churchEnv;
   const sid = await openSession(withRoom(hybrid(), 1));
