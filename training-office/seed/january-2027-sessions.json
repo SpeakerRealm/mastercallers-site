@@ -8,14 +8,14 @@
       "2027-01-15T02:00:00.000Z"
     ],
     "capacity": null,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "person",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Wed + Thu · 6–8 PM PT",
+      "schedule": "Wed + Thu \u00b7 6\u20138 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -24,7 +24,7 @@
           "amount": 4900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1UmdsYAWpG2XvToSSMxBqNnT"
         }
       ],
       "addOn": null,
@@ -48,14 +48,14 @@
       "2027-01-22T02:00:00.000Z"
     ],
     "capacity": null,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "person",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Wed + Thu · 6–8 PM PT",
+      "schedule": "Wed + Thu \u00b7 6\u20138 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -64,7 +64,7 @@
           "amount": 7900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1UmdtFAWpG2XvToSO9dEjN7Z"
         }
       ],
       "addOn": null,
@@ -87,14 +87,14 @@
       "2027-01-23T17:00:00.000Z"
     ],
     "capacity": null,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "person",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Sat · 9 AM–3 PM PT",
+      "schedule": "Sat \u00b7 9 AM\u20133 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -103,7 +103,7 @@
           "amount": 19900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1Umdt7AWpG2XvToScobVce4n"
         }
       ],
       "addOn": null,
@@ -127,14 +127,14 @@
       "2027-01-29T02:00:00.000Z"
     ],
     "capacity": null,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "person",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Wed + Thu · 6–8 PM PT",
+      "schedule": "Wed + Thu \u00b7 6\u20138 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -143,7 +143,7 @@
           "amount": 9900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1Umdt4AWpG2XvToSvvrE2NXC"
         }
       ],
       "addOn": null,
@@ -166,14 +166,14 @@
       "2027-01-30T17:00:00.000Z"
     ],
     "capacity": null,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "person",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Sat · 9 AM–3 PM PT",
+      "schedule": "Sat \u00b7 9 AM\u20133 PM PT",
       "complimentary": true,
       "options": [
         {
@@ -182,7 +182,7 @@
           "amount": 24900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1UmdtBAWpG2XvToSa1vR7mtD"
         }
       ],
       "addOn": null,
@@ -212,14 +212,14 @@
       "2027-02-26T02:00:00.000Z"
     ],
     "capacity": 10,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "business",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Feb 3–25 · Wed + Thu · 6–8 PM PT",
+      "schedule": "Feb 3\u201325 \u00b7 Wed + Thu \u00b7 6\u20138 PM PT",
       "complimentary": false,
       "options": [
         {
@@ -228,14 +228,14 @@
           "amount": 59900,
           "units": 1,
           "attendees": 2,
-          "priceId": null
+          "priceId": "price_1UslXQAWpG2XvToSCGsbXZQi"
         }
       ],
       "addOn": {
         "id": "teammate",
         "label": "Each additional teammate",
         "amount": 9900,
-        "priceId": null,
+        "priceId": "price_1Ut8XWAWpG2XvToSTpVquR5g",
         "max": null
       },
       "attendeeCap": null
@@ -261,14 +261,14 @@
       "2027-03-17T02:00:00.000Z"
     ],
     "capacity": 12,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "agent",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Mar 2–16 · Tue 6–8 PM PT + Sat lab Mar 13",
+      "schedule": "Mar 2\u201316 \u00b7 Tue 6\u20138 PM PT + Sat lab Mar 13",
       "complimentary": false,
       "options": [
         {
@@ -277,7 +277,7 @@
           "amount": 49900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1UslXqAWpG2XvToSrW8l8eUR"
         },
         {
           "id": "office-pair",
@@ -285,7 +285,7 @@
           "amount": 89900,
           "units": 2,
           "attendees": 2,
-          "priceId": null
+          "priceId": "price_1UslYFAWpG2XvToS6GewnKeq"
         }
       ],
       "addOn": null,
@@ -312,14 +312,14 @@
       "2027-04-24T17:00:00.000Z"
     ],
     "capacity": 12,
-    "location": "MasterCallers, Suite 128, Vacaville, CA",
+    "location": "479 Mason St Suite 128, Vacaville, CA 95688 + online",
     "instructor": null,
     "checkout": {
       "open": false,
       "unit": "founder",
-      "format": "in-person",
+      "format": "in-person + online",
       "timezone": "America/Los_Angeles",
-      "schedule": "Apr 3–24 · Sat 9 AM–3 PM PT",
+      "schedule": "Apr 3\u201324 \u00b7 Sat 9 AM\u20133 PM PT",
       "complimentary": false,
       "options": [
         {
@@ -328,7 +328,7 @@
           "amount": 44900,
           "units": 1,
           "attendees": 1,
-          "priceId": null
+          "priceId": "price_1UslYPAWpG2XvToSg5JJCL1O"
         },
         {
           "id": "co-founders",
@@ -336,7 +336,7 @@
           "amount": 64900,
           "units": 2,
           "attendees": 2,
-          "priceId": null
+          "priceId": "price_1UslYaAWpG2XvToSjOhGQKs9"
         }
       ],
       "addOn": null,
